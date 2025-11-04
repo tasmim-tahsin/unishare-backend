@@ -1,5 +1,5 @@
-export class createContDto{
+export class CreateContDto{
     name: string;
     email: string;
-    role; string;
+    role: string;
 }
