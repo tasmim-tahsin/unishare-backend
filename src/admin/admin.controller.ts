@@ -1,12 +1,28 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AdminService } from './admin.service';
+import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO } from './admin.dto';
 
-@Controller()
+@Controller("admin") //admin/createadmin
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
-  @Get("admin")
-  getHello(): string {
-    return this.adminService.getHello();
+  @Post("createmoderator")
+  createModerator(@Body() myobj:CreateModeratorDTO): object {
+    return this.adminService.createModerator(myobj);
   }
+
+  @Post("createstudent")
+  createStudent(@Body() myobj:CreateStudentDTO): object {
+    return this.adminService.createStudent(myobj);
+  }
+
+  @Post("createadmin")
+    createAdmin(@Body() myobj:CreateAdminDTO): object {
+    return this.adminService.createAdmin(myobj);
+    }
+
+    @Post("createcollaborator")
+    createCollaborator(@Body() myobj:CreateCollaboratorDTO): object {
+    return this.adminService.createCollaborator(myobj);
+    }
 }
