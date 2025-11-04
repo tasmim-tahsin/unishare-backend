@@ -18,7 +18,10 @@ export class AdminService {
     createCollaborator(myobj:CreateCollaboratorDTO): object {
     return {message: 'Collaborator Created!', collaboratorDetails: myobj};
  }
-    getAdminById(id: number): object {
+    getById(id: number): object {
     return {message: `Admin details for ID: ${id}`, adminDetails: {id: id, name: 'tahsin', username: 'tahsinniyan123'}};
   }
+    getByNameAndId(name: string, id: number): object {
+    return {message: `Admin details for Name: ${name} and ID: ${id}`, adminDetails: {id: id, name: name, username: 'tahsinniyan123'}};
+    }
 }
