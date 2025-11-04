@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO } from './admin.dto';
 
@@ -25,4 +25,8 @@ export class AdminController {
     createCollaborator(@Body() myobj:CreateCollaboratorDTO): object {
     return this.adminService.createCollaborator(myobj);
     }
+    @Get('getadminbyid/:id')
+    getAdminById(@Param('id') id: number): object {
+    return this.adminService.getAdminById(id);
+  }
 }
