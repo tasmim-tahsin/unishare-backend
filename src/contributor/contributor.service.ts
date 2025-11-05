@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
-import { CreateContDto, FindContDto } from './contributor.dto';
+import { CreateDto, FindDto } from './contributor.dto';
 
 @Injectable()
 export class ContributorService {
 
-  createContributor(createContDto: CreateContDto) {
-    return createContDto;
+  create(createDto: CreateDto) {
+    return createDto;
   }
 
-  findContributor(findContDto: FindContDto){
-    return findContDto;
+  find(findDto: FindDto){
+    return findDto;
   }
 
 }

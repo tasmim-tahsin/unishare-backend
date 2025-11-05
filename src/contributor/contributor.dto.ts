@@ -1,10 +1,10 @@
-export class CreateContDto{
+export class CreateDto{
     name: string;
     email: string;
     role: string;
 }
 
-export class FindContDto{
+export class FindDto{
     name: string;
     email: string;
 }

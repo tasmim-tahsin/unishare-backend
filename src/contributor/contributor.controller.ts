@@ -1,22 +1,21 @@
 import { Controller, Post, Body, Get, Query, Param } from '@nestjs/common';
 import { ContributorService } from './contributor.service';
 
-import { CreateContDto, FindContDto } from './contributor.dto';
+import { CreateDto, FindDto } from './contributor.dto';
 
 @Controller('contributor')
 export class ContributorController {
   constructor(private readonly contributorService: ContributorService) {}
 
     @Post('create')
-    createContributor(@Body() createContDto: CreateContDto) {
-        console.log(createContDto)
-        return this.contributorService.createContributor(createContDto);
+    create(@Body() createDto: CreateDto) {
+        console.log(createDto)
+        return this.contributorService.create(createDto);
     }
 
     @Get('find')
-    findContributor(@Query() findContDto: FindContDto) {
-        console.log(findContDto);
-        return this.contributorService.findContributor(findContDto);
+    find(@Query() findDto: FindDto) {
+        console.log(findDto);
+        return this.contributorService.find(findDto);
     }
-
 }
