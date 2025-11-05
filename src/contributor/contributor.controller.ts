@@ -18,4 +18,9 @@ export class ContributorController {
         console.log(findDto);
         return this.contributorService.find(findDto);
     }
+
+    @Get('findid/:id')
+    findId(@Param('id') id: string){
+        return this.contributorService.findId(id)
+    }
 }

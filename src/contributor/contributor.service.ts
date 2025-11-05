@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { CreateDto, FindDto } from './contributor.dto';
+import { CreateDto, FindDto} from './contributor.dto';
 
 @Injectable()
 export class ContributorService {
@@ -13,4 +13,11 @@ export class ContributorService {
     return findDto;
   }
 
+  findId(id: string): object{
+    return {
+        message: `Contributor Id: ${id}`,
+        name: `Salman Sayeed`,
+        email: `salman@mail.com`
+    };
+  }
 }

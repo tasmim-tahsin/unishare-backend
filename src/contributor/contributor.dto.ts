@@ -8,4 +8,3 @@ export class FindDto{
     name: string;
     email: string;
 }
-
