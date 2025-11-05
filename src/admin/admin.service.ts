@@ -24,4 +24,7 @@ export class AdminService {
     getByNameAndId(name: string, id: number): object {
     return {message: `Admin details for Name: ${name} and ID: ${id}`, adminDetails: {id: id, name: name, username: 'tahsinniyan123'}};
     }
+    removeUser(id: number): object {
+    return {message: `User with ID: ${id} has been removed.`};
+    }
 }

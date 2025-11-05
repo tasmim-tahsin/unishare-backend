@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO } from './admin.dto';
 
@@ -33,5 +33,9 @@ export class AdminController {
   @Get('getbynameandid')
   getByNameAndId(@Query('name') name: string, @Query('id') id: number): object {
     return this.adminService.getByNameAndId(name, id);
+  }
+  @Delete('removeuser/:id')
+    removeUser(@Param('id') id: number): object {
+    return this.adminService.removeUser(id);
   }
 }
