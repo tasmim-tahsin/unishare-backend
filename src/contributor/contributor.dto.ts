@@ -3,3 +3,9 @@ export class CreateContDto{
     email: string;
     role: string;
 }
+
+export class FindContDto{
+    name: string;
+    email: string;
+}
+
