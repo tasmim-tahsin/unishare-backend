@@ -1,8 +1,8 @@
 
 export class CreateAdminDTO{
-    name:string;
-    username:string;
-    password:string;
+    readonly name:string;
+    readonly username:string;
+    readonly password:string;
 }
 export class CreateModeratorDTO{
     name:string;
