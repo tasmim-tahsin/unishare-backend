@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res, UploadedFile, UseInterceptors, UsePipes, ValidationPipe } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO } from './admin.dto';
+import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO } from './admin.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage, MulterError } from 'multer';
 
 @Controller("admin") //admin/createadmin
 export class AdminController {
@@ -17,8 +19,34 @@ export class AdminController {
   }
 
   @Post("createadmin")
+
+    @UseInterceptors(FileInterceptor('file',
+    { fileFilter: (req, file, cb) => {
+      if (file.originalname.match(/^.*\.(jpg|webp|png|jpeg)$/))
+        cb(null, true);
+      else {
+        cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'image'), false);
+      }
+    },
+      limits: { fileSize: 1024*1024*2 },
+      storage:diskStorage({
+      destination: './uploads',
+    filename: function (req, file, cb) {
+    cb(null,Date.now()+file.originalname)
+    },
+    })
+    }))
+    uploadFile(@UploadedFile() file: Express.Multer.File) {
+      return {message: 'File uploaded successfully', filename: file.filename};
+  }
+
     createAdmin(@Body() myobj:CreateAdminDTO): object {
     return this.adminService.createAdmin(myobj);
+    }
+
+    @Get('/getimage/:name')
+    getImages(@Param('name') name, @Res() res) {
+    res.sendFile(name,{ root: './uploads' })
     }
 
     @Post("createcollaborator")
@@ -38,4 +66,13 @@ export class AdminController {
     removeUser(@Param('id') id: number): object {
     return this.adminService.removeUser(id);
   }
+  @Put("updateadmin/:id")
+    updateAdmin(@Param('id') id:number, @Body()updateAdminDTO: UpdateAdminDTO):object{
+      return this.adminService.UpdateAdminid(id, updateAdminDTO);
+    }
+
+    @Patch("updatepassword/:id")
+    updatePassword(@Param('id') id:number, @Body()updatePasswordDTO: UpdatePasswordDTO):object{
+      return this.adminService.UpdatePassword(id, updatePasswordDTO);
+    }
 }

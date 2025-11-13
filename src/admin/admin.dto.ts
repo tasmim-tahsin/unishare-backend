@@ -1,8 +1,17 @@
-
+import { IsString, IsEmail, IsAlpha, Matches, IsNotEmpty } from 'class-validator';
 export class CreateAdminDTO{
-    readonly name:string;
-    readonly username:string;
-    readonly password:string;
+    @IsNotEmpty()
+    @Matches(/^[A-Za-z\s]+$/)
+    name: string;
+
+    @IsNotEmpty()
+    @IsEmail()
+    @Matches(/^[A-Za-z0-9._%+-]+@xyz\.com$/)
+    email: string;
+
+    @IsNotEmpty()
+    @Matches(/^[0-9]{10,17}$/)
+    nidNumber: string;
 }
 export class CreateModeratorDTO{
     name:string;
@@ -19,4 +28,13 @@ export class CreateCollaboratorDTO{
     name:string;
     username:string
     password:string;
+}
+export class UpdateAdminDTO{
+    name:string;
+    username:string;
+    password:string;
+}
+export class UpdatePasswordDTO{
+    oldpassword:string;
+    newpassword:string;
 }
