@@ -18,28 +18,29 @@ export class AdminController {
     return this.adminService.createStudent(myobj);
   }
 
+  // @Post("createadmin")
+
+  //   // @UseInterceptors(FileInterceptor('file',
+  //   // { fileFilter: (req, file, cb) => {
+  //   //   if (file.originalname.match(/^.*\.(jpg|webp|png|jpeg)$/))
+  //   //     cb(null, true);
+  //   //   else {
+  //   //     cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'image'), false);
+  //   //   }
+  //   // },
+  //   //   limits: { fileSize: 1024*1024*2 },
+  //   //   storage:diskStorage({
+  //   //   destination: './uploads',
+  //   // filename: function (req, file, cb) {
+  //   // cb(null,Date.now()+file.originalname)
+  //   // },
+  //   // })
+  //   // }))
+  //   // uploadFile(@UploadedFile() file: Express.Multer.File) {
+  //   //   return {message: 'File uploaded successfully', filename: file.filename};
+    
+  // }
   @Post("createadmin")
-
-    @UseInterceptors(FileInterceptor('file',
-    { fileFilter: (req, file, cb) => {
-      if (file.originalname.match(/^.*\.(jpg|webp|png|jpeg)$/))
-        cb(null, true);
-      else {
-        cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'image'), false);
-      }
-    },
-      limits: { fileSize: 1024*1024*2 },
-      storage:diskStorage({
-      destination: './uploads',
-    filename: function (req, file, cb) {
-    cb(null,Date.now()+file.originalname)
-    },
-    })
-    }))
-    uploadFile(@UploadedFile() file: Express.Multer.File) {
-      return {message: 'File uploaded successfully', filename: file.filename};
-  }
-
     createAdmin(@Body() myobj:CreateAdminDTO): object {
     return this.adminService.createAdmin(myobj);
     }

@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO } from './admin.dto';
+import { AdminEntity } from './admin.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class AdminService {
+  constructor(@InjectRepository(AdminEntity) private adminRepository:Repository<AdminEntity>) {}
     getHello(): string {
     return 'Hello from Admin Service!';
   }
@@ -13,7 +17,7 @@ export class AdminService {
     return {message: 'Student Created!', studentDetails: myobj};
     }
     createAdmin(myobj:CreateAdminDTO): object {
-    return {message: 'Admin Created!', adminDetails: myobj};
+    return this.adminRepository.save(myobj);
     }
     createCollaborator(myobj:CreateCollaboratorDTO): object {
     return {message: 'Collaborator Created!', collaboratorDetails: myobj};
