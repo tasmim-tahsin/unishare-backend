@@ -1,57 +1,59 @@
-import { Controller, Post ,Body ,Get ,Param, UseInterceptors, UploadedFile, Res} from '@nestjs/common';
+import { Controller, Post ,Body ,Get ,Param, Patch} from '@nestjs/common';
 import { StudentService } from './student.service';
-import {UserDto } from './student.dto';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { MulterError ,diskStorage  } from 'multer';
+import { StudentEntity } from './student.entity';
+//import {UserDto } from './student.dto';
+//import { FileInterceptor } from '@nestjs/platform-express';
+//import { MulterError ,diskStorage  } from 'multer';
 
 
 @Controller('student')
 export class StudentController {
     constructor(private readonly studentService: StudentService) {}
 
-// @Post('register')
-// register(@Body() student: RegisterDto) {
-//     return this.studentService.registerUser(student);
-//   }
- 
 
-@Post ('register_user')
-  userRegister (@Body() user:UserDto){
-    return this.studentService.registerUser(user);
-
+ // Create student
+  @Post('create')
+  async createStudent(@Body() student: StudentEntity) {
+    return this.studentService.createStudent(student);
+  }
+  // Update Status
+  @Patch('status/:id')
+  changeStatus(
+    @Param('id') id: number,
+    @Body('status') status: string,
+  ) {
+    return this.studentService.updateStatus(id, status);
   }
 
-
-
-   @Post('upload')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      fileFilter: (req, file, cb) => {
-        
-        if (file.originalname.match(/^.*\.(jpg|jpeg|png|webp|pdf)$/)) {
-          cb(null, true);
-        } else {
-          cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'file'), false);
-        }
-      },
-      limits: { fileSize: 2*1024*1024 }, 
-      storage: diskStorage({
-        destination: './uploads', // Folder for saving files
-        filename: (req, file, cb) => {
-          cb(null, Date.now() + '-' + file.originalname);
-        },
-      }),
-    }),
-  )
-  uploadFile(@UploadedFile() file: Express.Multer.File) {
-    return {
-      message: 'File uploaded successfully!',
-      fileName: file.filename,
-      path: file.path,
-      size: file.size + ' bytes',
-    };
+  //  Get Inactive Students
+  @Get('inactive')
+  findInactive() {
+    return this.studentService.getInactiveStudents();
   }
+
+  //  Get Students Older Than 40
+  @Get('older40')
+  findOlderThan40() {
+    return this.studentService.getStudentsOver40();
+  }
+
+  
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   // ----------------------
   // Fetch Uploaded File
   // ----------------------
