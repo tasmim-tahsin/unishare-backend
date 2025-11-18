@@ -1,8 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res, UploadedFile, UseInterceptors, UsePipes, ValidationPipe } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO } from './admin.dto';
+import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
+import { AdminEntity } from './admin.entity';
 
 @Controller("admin") //admin/createadmin
 export class AdminController {
@@ -63,6 +64,11 @@ export class AdminController {
   getByNameAndId(@Query('name') name: string, @Query('id') id: number): object {
     return this.adminService.getByNameAndId(name, id);
   }
+
+  @Get('getalladmins')
+  getAllAdmins(): object {
+    return this.adminService.getAllAdmins();
+  }
   @Delete('removeuser/:id')
     removeUser(@Param('id') id: number): object {
     return this.adminService.removeUser(id);
@@ -76,4 +82,21 @@ export class AdminController {
     updatePassword(@Param('id') id:number, @Body()updatePasswordDTO: UpdatePasswordDTO):object{
       return this.adminService.UpdatePassword(id, updatePasswordDTO);
     }
+
+
+    @Patch("update-phone/:id")
+  updatePhone(@Param("id") id: string, @Body() data: UpdatePhoneDTO) {
+    return this.adminService.updatePhone(id, data);
+  }
+
+  @Get("null-fullname")
+  getUsersWithNullFullName() {
+    return this.adminService.usersWithNullFullName();
+  }
+
+  @Delete("delete/:id")
+  deleteUser(@Param("id") id: string) {
+    return this.adminService.deleteUser(id);
+  }
+    
 }
