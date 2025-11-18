@@ -1,6 +1,9 @@
-import { Body, Controller, Get, Param, Post} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UploadedFile, UseInterceptors} from '@nestjs/common';
 import { ModeratorService} from './moderator.service';
-import { CreateContributorDTO } from './moderator.dto';
+import { CreateContributorDTO, PostReDto } from './moderator.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage, MulterError } from 'multer';
+import { ModeratorEntity } from './moderator.entity';
 
 @Controller('moderator')
 export class ModeratorController {
@@ -24,7 +27,136 @@ export class ModeratorController {
   }
 
 
+  @Get('getbyid/:id')
+  getById(@Param('id') id: number): object {
+    return this.moderatorService.getById(id);
+  }
+
+
+  // @Post('upload_file')
+  // postReasource(@Body() postRe: PostReDto){
+  //    const upload = this.moderatorService.newPost(postRe);
+  //    return upload;
+
+
+  // }
+
+  @Post('upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      fileFilter: (req, file, cb) => {
+        
+        if (file.originalname.match(/^.*\.pdf$/)) {
+          cb(null, true);
+        } else {
+          cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'Imgae only'), false);
+          
+        }
+      },
+      limits: { fileSize: 5*1024*1024 }, // max size
+      storage: diskStorage({
+        destination: './src/moderator/uploads', 
+        filename: (req, file, cb) => {
+          cb(null, Date.now() + '-' + file.originalname);
+        },
+      }),
+    }),
+  )
+
+  postReasource(@Body() postRe: PostReDto,
+  @UploadedFile() file: Express.Multer.File): object {
+    console.log(postRe.originalname);
+    postRe.fileName=postRe.fileName;
+
+    return this.moderatorService.createPost(postRe);
+     
+    
+   
+  }
+
+  @Get('listall')
+  getDetails(): object {
+    return this.moderatorService.getDetails();
+  }
+  
+
+   
+}
+
+// return {
+//   message: 'PDF uploaded successfully!',
+//   fileName: file.filename,
+//   path: file.path,
+//   size: file.size + ' bytes',
+// };
+
+
+
+
+
+
+
+
+
+
+
+// @Post('upload')
+// @UseInterceptors(
+//   FileInterceptor('file', {
+//     fileFilter: (req, file, cb) => {
+//       // Allow only .pdf files
+//       if (file.originalname.match(/^.*\.pdf$/)) {
+//         cb(null, true);
+//       } else {
+//         cb(new MulterError('LIMIT_UNEXPECTED_FILE', 'pdf'), false);
+//       }
+//     },
+//     limits: { fileSize: 5 * 1024 * 1024 }, // optional: 5MB max
+//     storage: diskStorage({
+//       destination: './src/moderator/uploads', 
+//       filename: (req, file, cb) => {
+//         cb(null, Date.now() + '-' + file.originalname);
+//       },
+//     }),
+//   }),
+// )
+// uploadFile(@UploadedFile() file: Express.Multer.File) {
+//   return {
+//     message: 'PDF uploaded successfully!',
+//     fileName: file.filename,
+//     path: file.path,
+//     size: file.size + ' bytes',
+//   };
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // @Patch('updatepassword/:id')
+  // updatePassword(
+  //   @Param('id') id: number,
+  //   @Body('password') password: string,
+  // ): object{
+  //   return this.moderatorService.updatePassword(id, password);
+  // }
+
+
  
     
 
-}
+

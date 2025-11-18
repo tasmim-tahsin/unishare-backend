@@ -1,3 +1,8 @@
+import { IsEmail, IsString, IsAlpha, IsStrongPassword, IsMobilePhone } from "class-validator";
+// import { IsPassword } from "node_modules/@samofprog/nestjs-password-validator/dist/types";
+
+
+
 export class CreateModeratorDTO {
     name: string;
     username: string;
@@ -13,4 +18,35 @@ export class CreateModeratorDTO {
     name:string;
     email:string;
     password:string;
+}
+
+export class PostReDto{
+  originalname(originalname: any) {
+    throw new Error('Method not implemented.');
+  }
+ 
+
+  @IsAlpha()
+  name: string;
+
+  @IsEmail()
+  email:string;
+
+
+
+  // @IsPassword({
+  //   hasSpecialChars: {enabled: true}
+  // })
+  @IsStrongPassword({minLength: 6, minUppercase:1, minLowercase:1,minNumbers:1, minSymbols:1})
+  password: string;
+
+  //file: string;
+
+  fileName: string;
+  
+  @IsMobilePhone('bn-BD')
+  phoneNumber: string;
+
+
+
 }
