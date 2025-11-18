@@ -4,7 +4,7 @@ export class UserDto{
 
   @IsNotEmpty()
   @IsAlpha()
-  name:string
+  fullname:string
 
 @IsNotEmpty()
  @IsEmail()
@@ -25,7 +25,7 @@ export class UserDto{
   @IsNotEmpty()
   @IsString()
   @Matches(/^[0-9]+$/, { message: 'Phone number must contain only numbers' })
-  phone: string;
+  phoneNumber: string;
 
 
 
