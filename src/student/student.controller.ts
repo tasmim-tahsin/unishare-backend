@@ -8,7 +8,17 @@ import { StudentEntity } from './student.entity';
 
 @Controller('student')
 export class StudentController {
+  userService: any;
     constructor(private readonly studentService: StudentService) {}
+
+
+
+@Get('selected')
+getSelected() {
+  return this.studentService.getSelected();
+}
+
+
 
 
  // Create student
@@ -17,7 +27,7 @@ export class StudentController {
     return this.studentService.createStudent(student);
   }
   // Update Status
-  @Patch('status/:id')
+  @Patch('status/:id') 
   changeStatus(
     @Param('id') id: number,
     @Body('status') status: string,
@@ -73,9 +83,4 @@ export class StudentController {
 // }): any {
 //   throw new Error('Function not implemented.');
 // }
- /* @Get(':id')
-  getStudentById(@Param('id') id: string) {
-    return this.studentService.getStudentById(id);
-  }
-}*/
-
+ 

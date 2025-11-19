@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { UserDto } from './student.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { StudentEntity } from './student.entity';
-
 import { MoreThan, Repository } from 'typeorm';
 
 
@@ -16,35 +15,83 @@ constructor(@InjectRepository(StudentEntity) private studentRepository:Repositor
 registerUser(student: UserDto )  {
     return this.studentRepository.save(student);
     } ;
-
+    
+//creat student
 createStudent(student: StudentEntity): Promise<StudentEntity> {
     return this.studentRepository.save(student);
   }
 
-  // 2. Update Status (Matches slide: updateUser)
+  // Update Status 
   updateStatus(id: number, status: string): Promise<any> {
     return this.studentRepository.update(id, { status });
   }
 
-  // 3. Get Inactive Students (Matches slide: find options)
+  //  Get Inactive 
   getInactiveStudents(): Promise<StudentEntity[]> {
     return this.studentRepository.find({
       where: { status: 'inactive' },
     });
   }
 
-  // 4. Get Students Older Than 40 (Matches slide: Using MoreThan)
+  //  Get Older Than 40 
   getStudentsOver40(): Promise<StudentEntity[]> {
     return this.studentRepository.find({
+      select: {
+      fullname: true,
+      age: true,
+    },
       where: { age: MoreThan(40) },
     });
+  
+
   }
 
 
+//only fullname and age
+
+getSelected() {
+   return this.studentRepository.find({
+    select: {
+      fullname: true,
+      age: true,
+    },
+  });
+}
 
 
- }
-    
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // loginUser(email: string, password: string) {
 //     // For now, just return a dummy login response
 //     if (email === 'dummy@aiub.edu' && password === 'Password1') {
@@ -64,7 +111,15 @@ createStudent(student: StudentEntity): Promise<StudentEntity> {
   //return :Studentdto 
   //}
       
-   
+ //getSelectedData() {
+//   return this.studentRepository.find({
+//     select: {
+//       fullname: true,
+//       age: true,
+//     },
+//   });
+
+  
   
 
  
