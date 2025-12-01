@@ -2,39 +2,45 @@ import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 
 @Entity('student')
-export class StudentEntity{
+export class StudentEntity {
 
-@PrimaryGeneratedColumn({ unsigned: true })
-id: number;
+  @PrimaryGeneratedColumn({ unsigned: true })
+  id: number;
 
-@Column({ type: 'varchar' ,length: 100})
-fullname: string;
+  @Column({ type: 'varchar', length: 100 })
+  fullname: string;
 
- @Column({ type: 'int', unsigned: true ,default: 0 })
-   age: number;
+  @Column({ type: 'int', unsigned: true, default: 0 })
+  age: number;
 
   @Column({
     type: 'enum',
     enum: ['active', 'inactive'],
-    default: 'active'})
-  status: string ;
+    default: 'active'
+  })
+  status: string;
 
 
 
 
-//  @Column({ type: 'varchar' ,length:100})
-//  email: string;
+  @Column({ type: 'varchar', length: 100, unique: true })
+  email: string;
 
-// @Column({type: 'varchar' , length:100})
-//  password: string;
+  @Column({ type: 'varchar', length: 100 })
+  password: string;
 
-//  @Column()
-// phoneNumber: string;
-
-//@Column({ type:'boolean'})
-//status:boolean
+  @Column({ nullable: true })
+  phoneNumber: string;
 
 
+  @Column({ nullable: true })
+  department: string;
+
+  @Column({ type: 'int', nullable: true })
+  semester: number;
+
+  @Column({ type: 'enum', enum: ['male', 'female'] })
+  gender: string;
 }
 
 

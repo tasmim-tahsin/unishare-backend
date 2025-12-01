@@ -1,23 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { UserDto } from './student.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { StudentEntity } from './student.entity';
 import { MoreThan, Repository } from 'typeorm';
-
-
+import { StudentEntity } from './student.entity';
+import { UserDto } from './student.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class StudentService {
+  constructor(
+    @InjectRepository(StudentEntity)
+    private studentRepository: Repository<StudentEntity>,
+  ) { }
 
-constructor(@InjectRepository(StudentEntity) private studentRepository:Repository<StudentEntity>){}
-
-  
-registerUser(student: UserDto )  {
+  // Register User
+  registerUser(student: UserDto) {
     return this.studentRepository.save(student);
-    } ;
-    
-//creat student
-createStudent(student: StudentEntity): Promise<StudentEntity> {
+  }
+
+  // Create student
+  createStudent(student: StudentEntity): Promise<StudentEntity> {
     return this.studentRepository.save(student);
   }
 
@@ -26,104 +27,48 @@ createStudent(student: StudentEntity): Promise<StudentEntity> {
     return this.studentRepository.update(id, { status });
   }
 
-  //  Get Inactive 
+  // Get Inactive
   getInactiveStudents(): Promise<StudentEntity[]> {
     return this.studentRepository.find({
       where: { status: 'inactive' },
     });
   }
 
-  //  Get Older Than 40 
+  // Get students older than 40
   getStudentsOver40(): Promise<StudentEntity[]> {
     return this.studentRepository.find({
       select: {
-      fullname: true,
-      age: true,
-    },
+        fullname: true,
+        age: true,
+      },
       where: { age: MoreThan(40) },
     });
-  
+  }
 
+  // ------------------------
+  // New three methods
+  // ------------------------
+
+  // Get student by ID
+  getStudentById(id: number): Promise<StudentEntity | null> {
+    return this.studentRepository.findOne({ where: { id } });
+  }
+
+  // Update student (PUT)
+  updateStudent(id: number, updatedData: Partial<StudentEntity>): Promise<any> {
+    return this.studentRepository.update(id, updatedData);
+  }
+
+  // Delete student
+  deleteStudent(id: number): Promise<any> {
+    return this.studentRepository.delete(id);
+  }
+  //Find by Department
+  getStudentsByDepartment(department: string): Promise<StudentEntity[]> {
+    return this.studentRepository.find({ where: { department } });
   }
 
 
-//only fullname and age
-
-getSelected() {
-   return this.studentRepository.find({
-    select: {
-      fullname: true,
-      age: true,
-    },
-  });
-}
-
-
-
-
-
-
-
-
-
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// loginUser(email: string, password: string) {
-//     // For now, just return a dummy login response
-//     if (email === 'dummy@aiub.edu' && password === 'Password1') {
-//       return {
-//         message: 'Login successful',
-//         token: 'dummy-jwt-token',
-//       };
-//     } else {
-//       return { message: 'Invalid email or password' };
-//     }
-//   }
-
-
-  
-// getStudentById(id: string): registerdto 
-//{
-  //return :Studentdto 
-  //}
-      
- //getSelectedData() {
-//   return this.studentRepository.find({
-//     select: {
-//       fullname: true,
-//       age: true,
-//     },
-//   });
-
-  
-  
-
- 
-
-  
-
-  
