@@ -1,16 +1,16 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
-
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { CourseEntity } from './moderator/course.entity';
 
 @Entity('student')
 export class StudentEntity {
 
-  @PrimaryGeneratedColumn({ unsigned: true })
+  @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ type: 'varchar', length: 100, nullable: true })
   fullname: string;
 
-  @Column({ type: 'int', unsigned: true, default: 0 })
+  @Column()
   age: number;
 
   @Column({
@@ -20,28 +20,24 @@ export class StudentEntity {
   })
   status: string;
 
-
-
-
-  @Column({ type: 'varchar', length: 100, unique: true, nullable: true })
+  @Column({ nullable: true, unique: true })
   email: string;
 
-  @Column({ type: 'varchar', length: 100, nullable: true })
+  @Column({ nullable: true })
   password: string;
 
   @Column({ nullable: true })
   phoneNumber: string;
 
-
   @Column({ nullable: true })
   department: string;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ nullable: true })
   semester: number;
 
   @Column({ type: 'enum', enum: ['male', 'female'], nullable: true })
   gender: string;
+
+  @OneToMany(() => CourseEntity, (course: CourseEntity) => course.student, { cascade: true })
+  courses: CourseEntity[];
 }
-
-
-

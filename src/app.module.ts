@@ -4,6 +4,10 @@ import { AppService } from './app.service';
 import { StudentModule } from './student/student.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+
+
+
+
 @Module({
   imports: [StudentModule, TypeOrmModule.forRoot(
     {

@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
-import { StudentController } from './student.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { StudentEntity } from './student.entity';
+import { CourseEntity } from './moderator/course.entity';
 import { StudentService } from './student.service';
-import {StudentEntity } from "./student.entity";
-import { TypeOrmModule } from "@nestjs/typeorm";
-
+import { StudentController } from './student.controller';
 
 @Module({
-  imports: [ TypeOrmModule.forFeature([StudentEntity]),],
-
+  imports: [
+    TypeOrmModule.forFeature([StudentEntity, CourseEntity]), // Now both entities are included
+  ],
   controllers: [StudentController],
-  providers: [StudentService]
+  providers: [StudentService],
 })
-export class StudentModule {}
+export class StudentModule { }
