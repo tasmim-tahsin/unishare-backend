@@ -127,10 +127,16 @@ findById(@Param("id") id: number) {
 
 
 //CreateStudentWithmoderator(OneTomany Example)
-@Post('createstudentwithmoderator/:adminid')
-createStudentWithModerator(@Param('adminid') adminid: number, @Body() studentdata: StudentEntity): object {
+@Post('createstudentwithmoderator/:moderatorid')
+createStudentWithModerator(@Param('moderatorid') adminid: number, @Body() studentdata: StudentEntity): object {
   return this.moderatorService.createStudentWithModerator(adminid, studentdata)
 
+}
+
+
+@Get('listallstudentwithmoderator')
+getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
+  return this.moderatorService.getAllStudent()
 }
 
 

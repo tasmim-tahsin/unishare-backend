@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { ModeratorEntity, UserEntity } from './moderator.entity';
 import { promises } from 'dns';
+import { StudentEntity } from 'src/student/student.entity';
 
 @Injectable()
 export class ModeratorService {
@@ -12,7 +13,9 @@ export class ModeratorService {
   constructor(
     @InjectRepository(ModeratorEntity) private moderatorRepo: Repository<ModeratorEntity>,
 
-     @InjectRepository(UserEntity) private userRepo: Repository<UserEntity>){}
+    @InjectRepository(UserEntity) private userRepo: Repository<UserEntity>,
+    
+    @InjectRepository(StudentEntity) private studentRepo: Repository<StudentEntity>){}
    
     
 
@@ -136,6 +139,26 @@ export class ModeratorService {
     return { message: `User '${id}' deleted successfully` };
    }
 
+
+
+   async createStudentWithModerator(moderatorid: number, studentdata: StudentEntity): Promise<StudentEntity> {
+
+    const moderator = await this.moderatorRepo.findOneBy({id:moderatorid})
+    if (moderator  != null ){
+      studentdata.moderator= moderator;
+      return this.studentRepo.save(studentdata);
+    }
+    else{
+      throw new Error('Moderator not found')
+    }
+
+
+   }
+
+   getAllStudent(): Promise<ModeratorEntity[]>{
+    return this.moderatorRepo.find({relations: ['student']});
+
+   }
     
     
 
