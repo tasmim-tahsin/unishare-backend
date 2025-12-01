@@ -3,9 +3,10 @@ import { AdminController } from "./admin.controller";
 import { AdminService } from "./admin.service";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AdminEntity } from "./admin.entity";
+import { ModeratorEntity } from "src/moderator/moderator.entity";
 
 @Module({
-    imports: [TypeOrmModule.forFeature([AdminEntity])],
+    imports: [TypeOrmModule.forFeature([AdminEntity, ModeratorEntity])],
     controllers: [AdminController],
     providers: [AdminService],
 })

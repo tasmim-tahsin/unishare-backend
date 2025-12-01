@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryColumn, BeforeInsert } from 'typeorm';
+import { ModeratorEntity } from 'src/moderator/moderator.entity';
+import { Entity, Column, PrimaryColumn, BeforeInsert, OneToMany } from 'typeorm';
 
 @Entity("admin")
 export class AdminEntity {
@@ -25,6 +26,9 @@ export class AdminEntity {
 
   @Column({ type: 'bigint', unsigned: true })
   phone: number;
+
+  @OneToMany(() => ModeratorEntity, moderator => moderator.admin, { cascade: true })
+  moderators: ModeratorEntity[];
 }
 
 

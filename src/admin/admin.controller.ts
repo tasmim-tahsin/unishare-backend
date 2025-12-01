@@ -4,6 +4,7 @@ import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStuden
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
 import { AdminEntity } from './admin.entity';
+import { ModeratorEntity } from 'src/moderator/moderator.entity';
 
 @Controller("admin") //admin/createadmin
 export class AdminController {
@@ -84,9 +85,9 @@ export class AdminController {
     }
 
 
-    @Patch("update-phone/:id")
-  updatePhone(@Param("id") id: string, @Body() data: UpdatePhoneDTO) {
-    return this.adminService.updatePhone(id, data);
+    @Patch("update-phone/:email")
+  updatePhone(@Param("email") email: string, @Body() data: UpdatePhoneDTO) {
+    return this.adminService.updatePhone(email, data);
   }
 
   @Get("null-fullname")
@@ -98,5 +99,20 @@ export class AdminController {
   deleteUser(@Param("id") id: string) {
     return this.adminService.deleteUser(id);
   }
+
+  @Patch("update-status/:id")
+  updateStatus(@Param("id") id: string, @Body("isActive") isActive: boolean) {
+    return this.adminService.updateStatus(id, isActive);
+  }
+
+  @Post("createmoderatorwithadmin/:adminid")
+  createAdminWithModerators(@Param('adminid') adminid:number,@Body() moderatordata:ModeratorEntity): object {
+    return this.adminService.createmoderatorwithadmin(adminid,moderatordata);
+  }
     
+  @Get("getallmoderatorswithadmin/")
+  getAllModeratorsWithAdmin(): Promise<AdminEntity[]> {
+    return this.adminService.getAllModeratorsWithAdmin();
+  }
+
 }

@@ -3,10 +3,12 @@ import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStuden
 import { AdminEntity } from './admin.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
+import { ModeratorEntity } from 'src/moderator/moderator.entity';
 
 @Injectable()
 export class AdminService {
-  constructor(@InjectRepository(AdminEntity) private adminRepository:Repository<AdminEntity>) {}
+  constructor(@InjectRepository(AdminEntity) private adminRepository:Repository<AdminEntity>,
+@InjectRepository(ModeratorEntity) private moderatorRepo:Repository<ModeratorEntity> ) {}
     getHello(): string {
     return 'Hello from Admin Service!';
   }
@@ -46,10 +48,10 @@ export class AdminService {
 
 
 
-  async updatePhone(id: string, updatePhoneDTO: UpdatePhoneDTO) {
-    const user = await this.adminRepository.findOne({ where: { id } });
+  async updatePhone(email: string, updatePhoneDTO: UpdatePhoneDTO) {
+    const user = await this.adminRepository.findOne({ where: { email } });
      if (!user) {
-      return { message: `User with ID: ${id} not found.` };
+      return { message: `User with : ${email} not found.` };
     }  
     user.phone = updatePhoneDTO.phone;
     return await this.adminRepository.save(user);
@@ -58,6 +60,10 @@ export class AdminService {
   async usersWithNullFullName() {
     return await this.adminRepository.find({
       where: { fullName: IsNull() },
+      select:{
+        id: true,
+        fullName: true
+      }
     });
   }
 
@@ -68,4 +74,30 @@ export class AdminService {
     }
     return { message: `User ${id} has been removed` };
   }
-}
+
+  async updateStatus(id: string, isActive: boolean) {
+    const user = await this.adminRepository.findOne({ where: { id } });
+    if (!user) {
+      return { message: `User with ID: ${id} not found.` };
+    }
+    user.isActive = isActive;
+    return await this.adminRepository.save(user);
+  }
+  async createmoderatorwithadmin(adminid:number,moderatordata:ModeratorEntity): Promise<ModeratorEntity>{
+    const admin=await this.adminRepository.findOneBy({id:adminid.toString()});
+    if(admin != null){
+      moderatordata.admin=admin;
+      return this.moderatorRepo.save(moderatordata);
+
+      
+    }
+    else{
+      throw new Error("Admin not found");
+    }
+  }
+
+  getAllModeratorsWithAdmin(): Promise<AdminEntity[]> {
+    return this.adminRepository.find({ relations: ['moderators'] });
+  }
+  
+} 
