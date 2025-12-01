@@ -23,10 +23,10 @@ export class StudentEntity {
 
 
 
-  @Column({ type: 'varchar', length: 100, unique: true })
+  @Column({ type: 'varchar', length: 100, unique: true, nullable: true })
   email: string;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ type: 'varchar', length: 100, nullable: true })
   password: string;
 
   @Column({ nullable: true })
@@ -39,7 +39,7 @@ export class StudentEntity {
   @Column({ type: 'int', nullable: true })
   semester: number;
 
-  @Column({ type: 'enum', enum: ['male', 'female'] })
+  @Column({ type: 'enum', enum: ['male', 'female'], nullable: true })
   gender: string;
 }
 
