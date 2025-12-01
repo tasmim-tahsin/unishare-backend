@@ -50,3 +50,12 @@ export class PostReDto{
 
 
 }
+
+//Lab Task-3
+
+export class CreateUserDto {
+
+  username: string;
+  fullName: string;
+  isActive?: boolean;
+}

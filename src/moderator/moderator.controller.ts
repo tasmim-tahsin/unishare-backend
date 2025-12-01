@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Post, UploadedFile, UseInterceptors} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseInterceptors} from '@nestjs/common';
 import { ModeratorService} from './moderator.service';
-import { CreateContributorDTO, PostReDto } from './moderator.dto';
+import { CreateContributorDTO, CreateUserDto, PostReDto } from './moderator.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
 import { ModeratorEntity } from './moderator.entity';
+import { StudentEntity } from 'src/student/student.entity';
 
 @Controller('moderator')
 export class ModeratorController {
@@ -78,6 +79,73 @@ export class ModeratorController {
   getDetails(): object {
     return this.moderatorService.getDetails();
   }
+
+
+  //LabTask-3
+
+  @Post("create")
+  create(@Body() data: CreateUserDto) {
+    return this.moderatorService.createUser(data);
+  }
+
+  
+  @Get("search")
+  search(@Query("name") name: string) {
+    return this.moderatorService.searchByFullName(name);
+  }
+
+  
+  @Get(":username")
+  findByUsername(@Param("username") username: string) {
+    return this.moderatorService.getByUsername(username);
+  }
+
+
+  // Delete user 
+  @Delete(":username")
+  deleteUser(@Param("username") username: string) {
+  return this.moderatorService.deleteByUsername(username);
+}
+
+
+@Patch(":username/status")
+updateStatus(
+  @Param("username") username: string,
+  @Body("isActive") isActive: boolean
+) {
+  return this.moderatorService.updateStatus(username, isActive);
+}
+
+
+
+
+@Get(":id")
+findById(@Param("id") id: number) {
+  return this.moderatorService.getById(id);
+}
+
+
+
+//CreateStudentWithmoderator(OneTomany Example)
+@Post('createstudentwithmoderator/:adminid')
+createStudentWithModerator(@Param('adminid') adminid: number, @Body() studentdata: StudentEntity): object {
+  return this.moderatorService.createStudentWithModerator(adminid, studentdata)
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   
 
    

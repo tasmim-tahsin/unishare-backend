@@ -1,14 +1,18 @@
-import { Injectable } from '@nestjs/common';
-import { CreateContributorDTO, PostReDto } from './moderator.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateContributorDTO, CreateUserDto, PostReDto } from './moderator.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ModeratorEntity } from './moderator.entity';
+import { Like, Repository } from 'typeorm';
+import { ModeratorEntity, UserEntity } from './moderator.entity';
+import { promises } from 'dns';
 
 @Injectable()
 export class ModeratorService {
 
 
-  constructor(@InjectRepository(ModeratorEntity) private moderatorRepo: Repository<ModeratorEntity>){}
+  constructor(
+    @InjectRepository(ModeratorEntity) private moderatorRepo: Repository<ModeratorEntity>,
+
+     @InjectRepository(UserEntity) private userRepo: Repository<UserEntity>){}
    
     
 
@@ -60,6 +64,83 @@ export class ModeratorService {
       //     newPassword: password
       //   }
       // }
+
+   
+
+//Lab-3
+    // Create a new user
+  
+    async createUser(data: CreateUserDto ){
+      const user = this.userRepo.create(data);
+      return this.userRepo.save(user);
+
+    }
+
+
+      
+    async searchByFullName(sub: string) {
+    return this.userRepo.find({
+      where: { fullName: Like(`%${sub}%`) }
+    });
+    }
+
+
+     
+      async getByUsername(username: string) {
+      const user = await this.userRepo.findOne({
+      where: { username: username },
+      });
+    
+      if (!user) {
+        throw new NotFoundException(
+          `User with username '${username}' not found`,
+        );
+      }
+    
+      return user;
+     }
+
+
+    
+   async deleteByUsername(username: string) {
+   const result = await this.userRepo.delete({ username });
+
+   if (!result) {
+   throw new NotFoundException(`User with username '${username}' not found`);
+   }
+
+   return { message: `User '${username}' deleted successfully` };
+  }
+
+
+  async updateStatus(username: string, isActive: boolean) {
+    const user = await this.userRepo.findOne({ where: { username } });
+  
+    if (!user) {
+      throw new NotFoundException(`User with username '${username}' not found`);
+    }
+  
+    user.isActive = isActive;
+    return this.userRepo.save(user);
+  }
+
+
+
+  async deleteById(id: number) {
+    const result = await this.userRepo.delete({ id });
+ 
+    if (!result) {
+    throw new NotFoundException(`User with username '${id}' not found`);
+    }
+ 
+    return { message: `User '${id}' deleted successfully` };
+   }
+
+    
+    
+
+    
+
 
 
 
