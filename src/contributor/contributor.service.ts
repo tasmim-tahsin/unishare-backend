@@ -183,4 +183,23 @@ export class ContributorService {
       description: material.description
     };
   }
+
+  //=========================route 8 - cont deletes material - one to many ============
+  async removeMaterial(contributorId: number, materialId: number) {
+    const material = await this.materialRepo.findOne({
+      where: { id: materialId },
+      relations: ['contributor'], // load contributor info
+    });
+
+    if (!material) {throw new HttpException('Material not found', HttpStatus.NOT_FOUND);}
+
+    if (material.contributor.id !== contributorId) {
+      throw new HttpException('You are not allowed to delete this material', HttpStatus.FORBIDDEN);
+    }
+    
+    await this.materialRepo.remove(material);
+
+    return { message: 'Material deleted successfully' };
+}
+
 }

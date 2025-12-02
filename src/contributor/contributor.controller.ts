@@ -93,5 +93,13 @@ export class ContributorController {
     @Body() dto: AddMaterialDto,) {
         return this.contributorService.addMaterial(id, dto);
     }
+
+    //route 8 cont deletes materials - one to many rltn
+    @Delete(':contributorId/removematerial')
+    async removeMaterial(
+    @Param('contributorId') contributorId: number,
+    @Body('materialId') materialId: number,) {
+        return this.contributorService.removeMaterial(contributorId, materialId);
+    }
 }
 
