@@ -12,16 +12,16 @@ export class ContributorProfile {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ length: 100 })
+  @Column({ length: 100, nullable: true, default: 'Not set' })
   department: string;
 
-  @Column({ length: 50, nullable: true })
+  @Column({ length: 50, nullable: true, default: 'Not set' })
   semester: string;
 
-  @Column({ length: 15, nullable: true })
+  @Column({ length: 15, nullable: true, default: 'Not set' })
   phoneNumber: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, default: 'Not set' })
   profilePicture: string;
 
   /**

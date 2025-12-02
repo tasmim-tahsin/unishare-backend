@@ -4,6 +4,7 @@ import {
   Column,
   OneToOne,
   OneToMany,
+  CreateDateColumn,
 } from 'typeorm';
 import { ContributorProfile } from './contributor-profile.entity';
 import { Material } from '../material/material.entity';
@@ -21,6 +22,9 @@ export class Contributor {
 
   @Column()
   password: string;
+
+  @CreateDateColumn()
+  joiningDate: Date;
 
   /**
    * One-to-One → ContributorProfile
