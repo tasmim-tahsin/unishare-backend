@@ -2,10 +2,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
-import { StudentEntity } from './student.entity';
+//import { StudentEntity } from './student.entity';
 import { UserDto } from './student.dto';
 import { CourseEntity } from './moderator/course.entity';
-import { StudentIDCard } from './studentidcard.entity';
+//import { StudentIDCard } from './studentidcard.entity';
+
+import { StudentIDCard } from './studentidcard.entity'; // correct
+import { StudentEntity } from './student.entity';      // correct
+
 
 @Injectable()
 export class StudentService {

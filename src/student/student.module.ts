@@ -4,12 +4,20 @@ import { StudentEntity } from './student.entity';
 import { CourseEntity } from './moderator/course.entity';
 import { StudentService } from './student.service';
 import { StudentController } from './student.controller';
+import { StudentIDCard } from './studentidcard.entity';
+
+
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([StudentEntity, CourseEntity]), // Now both entities are included
+    TypeOrmModule.forFeature([StudentEntity, CourseEntity, StudentIDCard]), // Now both entities are included
   ],
   controllers: [StudentController],
   providers: [StudentService],
 })
 export class StudentModule { }
+
+
+
+
+
