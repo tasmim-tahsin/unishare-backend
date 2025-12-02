@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, Headers, Patch, Delete, Param, HttpException, HttpStatus, UseInterceptors, UploadedFile, } from '@nestjs/common';
 import { ContributorService } from './contributor.service';
-import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto } from './contributor.dto';
+import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto, AddMaterialDto } from './contributor.dto';
 import * as jwt from 'jsonwebtoken';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { extname, join } from 'path';
@@ -84,6 +84,14 @@ export class ContributorController {
     @Body() dto: UpdateProfileDto,
     @UploadedFile() profilePicture?: Express.Multer.File,) {
         return this.contributorService.updateProfile(id, dto, profilePicture);
+    }
+
+    //route 7 contributor adds materials - one to many 
+    @Post(':id/addmaterial')
+    async addMaterial(
+    @Param('id') id: number,
+    @Body() dto: AddMaterialDto,) {
+        return this.contributorService.addMaterial(id, dto);
     }
 }
 

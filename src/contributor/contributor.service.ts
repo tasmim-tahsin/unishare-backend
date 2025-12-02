@@ -1,14 +1,13 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { Contributor } from './contributor.entity';
 import { ContributorProfile } from './contributor-profile.entity';
-import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto } from './contributor.dto';
+import { Material } from '../material/material.entity';
+import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto, AddMaterialDto } from './contributor.dto';
 import bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
-import { IsPhoneNumber } from 'class-validator';
-
+import { profile } from 'console';
 
 
 @Injectable()
@@ -18,6 +17,8 @@ export class ContributorService {
     private contributorRepo: Repository<Contributor>,
     @InjectRepository(ContributorProfile)
     private profileRepo: Repository<ContributorProfile>,
+    @InjectRepository(Material)
+    private materialRepo: Repository<Material>,
   ) {}
 
   ///=========================+ROute 1 - Create===================
@@ -163,4 +164,23 @@ export class ContributorService {
     };
   }
 
+  //=======================route 7 - cont add material - one to many =============
+  async addMaterial(contributorId: number, dto: AddMaterialDto) {
+    const contributor = await this.contributorRepo.findOne({ where: { id: contributorId }, relations: ['profile'], });
+    if (!contributor) throw new HttpException('Contributor not found', HttpStatus.NOT_FOUND);
+
+    const material = this.materialRepo.create({
+      ...dto,
+      contributor,
+    });
+
+    const savedMaterial = await this.materialRepo.save(material);
+    return {
+      contributorName: contributor.name,
+      contributorDept: contributor.profile?.department || 'Not Set',
+      materialId: material.id,
+      title: material.title,
+      description: material.description
+    };
+  }
 }

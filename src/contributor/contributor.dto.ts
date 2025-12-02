@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, ValidateNested, Matches } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, ValidateNested, Matches, IsUrl } from 'class-validator';
 import { Type } from 'class-transformer';
 
 
@@ -67,4 +67,19 @@ export class UpdateProfileDto {
   @IsString()
   @Matches(/^01\d{9}$/, { message: 'Phone number must be 11 digits and start with 01' })
   phoneNumber?: string;
+}
+
+export class AddMaterialDto {
+  @IsNotEmpty({ message: 'Title is required' })
+  @IsString()
+  title: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsNotEmpty({ message: 'File URL is required' })
+  @IsString()
+  @IsUrl({}, { message: 'File URL must be valid' })
+  fileUrl: string;
 }
