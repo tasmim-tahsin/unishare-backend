@@ -26,16 +26,10 @@ export class Contributor {
   @CreateDateColumn()
   joiningDate: Date;
 
-  /**
-   * One-to-One → ContributorProfile
-   * (Profile holds the foreign key)
-   */
+
   @OneToOne(() => ContributorProfile, (profile) => profile.contributor)
   profile: ContributorProfile;
 
-  /**
-   * One-to-Many → Materials
-   */
   @OneToMany(() => Material, (material) => material.contributor)
   materials: Material[];
 }

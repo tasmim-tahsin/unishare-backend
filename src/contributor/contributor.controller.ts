@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Headers, Put, Query, Param, HttpException, HttpStatus, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Headers, Patch, Delete, Param, HttpException, HttpStatus, } from '@nestjs/common';
 import { ContributorService } from './contributor.service';
 import { CreateContributorDto, LoginDto, UpdateContributorDto } from './contributor.dto';
 import * as jwt from 'jsonwebtoken';
@@ -37,11 +37,20 @@ export class ContributorController {
     }
 
     //route 4 , updating name or email
-    @Put('update/:id')
+    @Patch('update/:id')
     async updateContributor(
     @Param('id') id: number,
     @Body() dto: UpdateContributorDto
     ) {
         return this.contributorService.updateContributor(id, dto);
     }
+
+    //route 5, delete contributor
+    @Delete('delete/:id')
+    async deleteContributor(
+    @Param('id') id: number,
+    @Body('password') password: string) {
+        return this.contributorService.deleteContributor(id, password);
+    }
+
 }

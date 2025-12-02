@@ -118,10 +118,27 @@ export class ContributorService {
     const updated = await this.contributorRepo.save(contributor);
 
     console.log(contributor.name, contributor.email);
-    
+
     return {
       name: contributor.name,
       email: contributor.email,
     }
   }
+
+  //=================route 5 - delte contributor along with all other tables =================
+  async deleteContributor(id: number, password: string) {
+    const contributor = await this.contributorRepo.findOne({ where: { id } });
+    if (!contributor) throw new HttpException('Contributor not found', HttpStatus.NOT_FOUND);
+
+    if (!password) throw new HttpException('Password is required', HttpStatus.BAD_REQUEST);
+
+    const isMatch = await bcrypt.compare(password, contributor.password);
+    if (!isMatch) throw new HttpException('Invalid password', HttpStatus.UNAUTHORIZED);
+
+    await this.contributorRepo.remove(contributor);
+
+    return { message: 'Contributor deleted successfully' };
+  }
+
+
 }

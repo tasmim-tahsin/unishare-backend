@@ -20,12 +20,7 @@ export class Material {
   @Column()
   fileUrl: string;
 
-  /**
-   * Many-to-One → Contributor
-   * Contributor can have many materials
-   */
-  @ManyToOne(() => Contributor, (contributor) => contributor.materials, {
-    onDelete: 'CASCADE',
-  })
+
+  @ManyToOne(() => Contributor, (contributor) => contributor.materials, {onDelete: 'CASCADE',})
   contributor: Contributor;
 }

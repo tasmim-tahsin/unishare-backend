@@ -24,12 +24,9 @@ export class ContributorProfile {
   @Column({ nullable: true, default: 'Not set' })
   profilePicture: string;
 
-  /**
-   * One-to-One → Contributor
-   * This side owns the relationship
-   * @JoinColumn creates contributor_id FK
-   */
-  @OneToOne(() => Contributor, (contributor) => contributor.profile)
+
+  @OneToOne(() => Contributor, (contributor) => contributor.profile, {onDelete: 'CASCADE',})
   @JoinColumn()
   contributor: Contributor;
+
 }
