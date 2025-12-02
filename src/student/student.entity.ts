@@ -23,17 +23,17 @@ export class StudentEntity {
   @Column({ nullable: true, unique: true })
   email: string;
 
-  @Column({ nullable: true })
-  password: string;
+  // @Column({ nullable: true })
+  // password: string;
 
-  @Column({ nullable: true })
-  phoneNumber: string;
+  // @Column({ nullable: true })
+  // phoneNumber: string;
 
   @Column({ nullable: true })
   department: string;
 
-  @Column({ nullable: true })
-  semester: number;
+  // @Column({ nullable: true })
+  // semester: number;
 
   @Column({ type: 'enum', enum: ['male', 'female'], nullable: true })
   gender: string;

@@ -53,4 +53,45 @@ export class StudentController {
   getByDepartment(@Param('dept') dept: string) {
     return this.studentService.getStudentsByDepartment(dept);
   }
+
+
+
+
+
+  // ----------------------
+
+
+  @Post('createcoursewithstudent')
+  createCourseWithStudent(
+    @Body() body: { studentId: number; courseName: string; credit: number }
+  ) {
+    const { studentId, courseName, credit } = body;
+    return this.studentService.createCourseWithStudent(studentId, { courseName, credit });
+  }
+
+
+
+
+  // Get all courses of a student
+  @Get(':id/courses')
+  getCourses(@Param('id', ParseIntPipe) studentId: number) {
+    return this.studentService.getCoursesByStudent(studentId);
+  }
+
+  // Update a course
+  @Patch('course/:id')
+  updateCourse(
+    @Param('id', ParseIntPipe) courseId: number,
+    @Body() data: { courseName?: string; credit?: number },
+  ) {
+    return this.studentService.updateCourse(courseId, data);
+  }
+
+  // Delete a course (optional)
+  @Delete('course/:id')
+  deleteCourse(@Param('id', ParseIntPipe) courseId: number) {
+    return this.studentService.deleteCourse(courseId);
+  }
+
+
 }

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsAlpha, IsEmail, Matches, IsString, MinLength, MaxLength, IsInt, Min, IsOptional } from "class-validator";
+import { IsNotEmpty, IsAlpha, IsEmail, Matches, IsString, MinLength, MaxLength, IsInt, Min, IsOptional, IsNumber } from "class-validator";
 
 export class UserDto {
 
@@ -19,23 +19,23 @@ export class UserDto {
   status: string;
 
 
-  @IsNotEmpty()
-  @IsString()
-  @MinLength(6)
-  @Matches(/[A-Z]/, { message: 'Password must have one Upercase letter' })
-  password: string;
+  // @IsNotEmpty()
+  // @IsString()
+  // @MinLength(6)
+  // @Matches(/[A-Z]/, { message: 'Password must have one Upercase letter' })
+  // password: string;
 
-  @IsOptional()
-  @IsString()
-  phoneNumber?: string;
+  // @IsOptional()
+  // @IsString()
+  // phoneNumber?: string;
 
   @IsOptional()
   @IsString()
   department?: string;
 
-  @IsOptional()
-  @IsInt()
-  semester?: number;
+  // @IsOptional()
+  // @IsInt()
+  // semester?: number;
 
 
   @IsNotEmpty()
@@ -50,4 +50,14 @@ export class UserDto {
   @IsEmail()
   @Matches(/@aiub\.edu$/, { message: 'Email must be an AIUB email (aiub.edu)' })
   email: string;
+
+}
+
+export class CourseDto {
+  @IsString()
+  courseName: string;
+
+  @IsNumber()
+  @Min(1)
+  credit: number;
 }
