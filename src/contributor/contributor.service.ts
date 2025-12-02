@@ -3,8 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Contributor } from './contributor.entity';
 import { ContributorProfile } from './contributor-profile.entity';
-import { CreateContributorDto } from './contributor.dto';
+import { CreateContributorDto, LoginDto } from './contributor.dto';
+import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
+import * as jwt from 'jsonwebtoken';
+
 
 @Injectable()
 export class ContributorService {
@@ -51,4 +54,37 @@ export class ContributorService {
     };
     return result;
   }
+
+  //=======================route 2 - login + JWT Token =====================
+  async login(dto: LoginDto) {
+    const contributor = await this.contributorRepo.findOne({ where: { email: dto.email } });
+    if (!contributor) throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+
+    const valid = await bcrypt.compare(dto.password, contributor.password);
+    if (!valid) throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+
+    //jwt token here
+    const token = jwt.sign(
+      { id: contributor.id, email: contributor.email },
+      'testKey', 
+      { expiresIn: '1h' },
+    );
+    console.log(token);
+    return { accesstoken: token };
+    
+  }
+
+  //================== route 3 - get by id ===========================
+  async getContributorById(id: number) {
+    const contributor = await this.contributorRepo.findOne({
+      where: { id },
+      relations: ['profile']
+    });
+    if (!contributor) throw new HttpException('Contributor not found', HttpStatus.NOT_FOUND);
+
+    const { password, ...result } = contributor;
+    return result;
+  }
+
+
 }
