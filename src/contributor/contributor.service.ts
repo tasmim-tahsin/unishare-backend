@@ -3,8 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Contributor } from './contributor.entity';
 import { ContributorProfile } from './contributor-profile.entity';
-import { CreateContributorDto, LoginDto } from './contributor.dto';
-import { JwtService } from '@nestjs/jwt';
+import { CreateContributorDto, LoginDto, UpdateContributorDto } from './contributor.dto';
 import bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 
@@ -70,8 +69,12 @@ export class ContributorService {
       { expiresIn: '1h' },
     );
     console.log(token);
-    return { accesstoken: token };
-    
+    console.log(contributor.id);
+
+    return {
+      id: contributor.id,
+      accesstoken: token     
+    };
   }
 
   //================== route 3 - get by id ===========================
@@ -82,9 +85,43 @@ export class ContributorService {
     });
     if (!contributor) throw new HttpException('Contributor not found', HttpStatus.NOT_FOUND);
 
-    const { password, ...result } = contributor;
-    return result;
+    //const { password,joiningDate, ...result } = contributor;
+    return {
+      id: contributor.id,
+      name: contributor.name,
+      profile: {
+        department: contributor.profile?.department || 'Not set',
+        semester: contributor.profile?.semester || 'Not set',
+      },
+    };
   }
 
+  //======================route 4 - update name or email ==================
+  async updateContributor(id: number, dto: UpdateContributorDto) {
+    const contributor = await this.contributorRepo.findOne({ where: { id } });
 
+    if (!contributor) { throw new HttpException('Contributor not found!', HttpStatus.NOT_FOUND);}
+    if (dto.name) contributor.name = dto.name;
+
+    if (dto.email && dto.email !== contributor.email) {
+      const emailExists = await this.contributorRepo.findOne({
+        where: { email: dto.email },
+      });
+
+      if (emailExists) {
+        throw new HttpException('Email already in use!', HttpStatus.BAD_REQUEST);
+      }
+
+      contributor.email = dto.email;
+    }
+
+    const updated = await this.contributorRepo.save(contributor);
+
+    console.log(contributor.name, contributor.email);
+    
+    return {
+      name: contributor.name,
+      email: contributor.email,
+    }
+  }
 }

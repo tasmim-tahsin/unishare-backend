@@ -1,6 +1,6 @@
-import { Controller, Post, Body, Get, Headers, Query, Param, HttpException, HttpStatus, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Headers, Put, Query, Param, HttpException, HttpStatus, UseGuards } from '@nestjs/common';
 import { ContributorService } from './contributor.service';
-import { CreateContributorDto, LoginDto } from './contributor.dto';
+import { CreateContributorDto, LoginDto, UpdateContributorDto } from './contributor.dto';
 import * as jwt from 'jsonwebtoken';
 
 
@@ -34,5 +34,14 @@ export class ContributorController {
         } catch (err) {
             throw new HttpException('Invalid token', HttpStatus.UNAUTHORIZED);
         }
+    }
+
+    //route 4 , updating name or email
+    @Put('update/:id')
+    async updateContributor(
+    @Param('id') id: number,
+    @Body() dto: UpdateContributorDto
+    ) {
+        return this.contributorService.updateContributor(id, dto);
     }
 }

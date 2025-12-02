@@ -35,7 +35,6 @@ export class CreateContributorDto {
     profile: CreateProfileDto;
     }
 
-
 export class LoginDto {
     @IsEmail({}, {message: 'Valid email address is required!'})
     email: string;
@@ -43,4 +42,14 @@ export class LoginDto {
     @IsNotEmpty({message: 'password cant be empty!'})
     @IsString()
     password: string;
+}
+
+export class UpdateContributorDto {
+    @IsOptional()
+    @IsString()
+    name?: string;
+
+    @IsOptional()
+    @IsEmail({}, { message: 'Valid email address is required!' })
+    email?: string;
 }
