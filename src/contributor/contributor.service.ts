@@ -1,11 +1,14 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Contributor } from './contributor.entity';
 import { ContributorProfile } from './contributor-profile.entity';
-import { CreateContributorDto, LoginDto, UpdateContributorDto } from './contributor.dto';
+import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto } from './contributor.dto';
 import bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
+import { IsPhoneNumber } from 'class-validator';
+
 
 
 @Injectable()
@@ -140,5 +143,24 @@ export class ContributorService {
     return { message: 'Contributor deleted successfully' };
   }
 
+  //==================route 6 - update profile - one to one rltm=====================
+  async updateProfile(id: number, dto: UpdateProfileDto, file?: Express.Multer.File) {
+    const profile = await this.profileRepo.findOne({ where: { contributor: { id } } });
+    if (!profile) throw new HttpException('Profile not found', HttpStatus.NOT_FOUND);
+
+    if (dto.department) profile.department = dto.department;
+    if (dto.semester) profile.semester = dto.semester;
+    if (dto.phoneNumber) profile.phoneNumber = dto.phoneNumber;
+
+    if (file) {profile.profilePicture = file.filename; }
+
+    const updated = await this.profileRepo.save(profile);
+
+    return {
+      department: profile.department,
+      semester: profile.semester,
+      phoneNumber: profile.phoneNumber
+    };
+  }
 
 }

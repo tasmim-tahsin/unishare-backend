@@ -53,3 +53,18 @@ export class UpdateContributorDto {
     @IsEmail({}, { message: 'Valid email address is required!' })
     email?: string;
 }
+
+export class UpdateProfileDto {
+  @IsOptional()
+  @IsString()
+  department?: string;
+
+  @IsOptional()
+  @IsString()
+  semester?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^01\d{9}$/, { message: 'Phone number must be 11 digits and start with 01' })
+  phoneNumber?: string;
+}

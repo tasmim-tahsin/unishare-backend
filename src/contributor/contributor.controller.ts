@@ -1,7 +1,10 @@
-import { Controller, Post, Body, Get, Headers, Patch, Delete, Param, HttpException, HttpStatus, } from '@nestjs/common';
+import { Controller, Post, Body, Get, Headers, Patch, Delete, Param, HttpException, HttpStatus, UseInterceptors, UploadedFile, } from '@nestjs/common';
 import { ContributorService } from './contributor.service';
-import { CreateContributorDto, LoginDto, UpdateContributorDto } from './contributor.dto';
+import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto } from './contributor.dto';
 import * as jwt from 'jsonwebtoken';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { extname, join } from 'path';
+import { diskStorage } from 'multer';
 
 
 @Controller('contributor')
@@ -53,4 +56,34 @@ export class ContributorController {
         return this.contributorService.deleteContributor(id, password);
     }
 
+    //route 6 update profile of contributpr - one to one (contributor - contributor-profile)
+    @Patch(':id/profile/update')
+    @UseInterceptors(FileInterceptor('profilePicture', {
+        storage: diskStorage({ 
+            //destination: 'profile_pictures',
+            destination: (req, file, cb) => {
+                const uploadPath = join(process.cwd(), 'src', 'contributor', 'profile_pictures');
+                cb(null, uploadPath);
+            },
+            filename: (req, file, cb) => {
+                const contributorId = req.params.id;
+                const fileExt = extname(file.originalname);
+                cb(null, `profile_${contributorId}${fileExt}`);
+            },
+        }),
+        fileFilter: (req, file, cb) => {
+            const allowedMimeTypes = ['image/jpg', 'image/png'];
+            if (!allowedMimeTypes.includes(file.mimetype)) {
+                return cb(new HttpException('Only JPG and PNG files are allowed!', HttpStatus.BAD_REQUEST), false);
+            }
+            cb(null, true);
+        },
+    }))
+    async updateProfile(
+    @Param('id') id: number,
+    @Body() dto: UpdateProfileDto,
+    @UploadedFile() profilePicture?: Express.Multer.File,) {
+        return this.contributorService.updateProfile(id, dto, profilePicture);
+    }
 }
+
