@@ -1,11 +1,17 @@
-import { IsEmail, IsString, IsAlpha, IsStrongPassword, IsMobilePhone } from "class-validator";
+import { IsEmail, IsString, IsAlpha, IsStrongPassword, IsMobilePhone, IsNumber } from "class-validator";
+import { IsNull } from "typeorm/browser";
 // import { IsPassword } from "node_modules/@samofprog/nestjs-password-validator/dist/types";
 
 
 
 export class CreateModeratorDTO {
+  
+    
+    
     name: string;
+    
     username: string;
+    
     password: string;
   }
 
@@ -15,9 +21,12 @@ export class CreateModeratorDTO {
     status: string;
   }
   export class CreateContributorDTO{
+    @IsString()
     name:string;
+    @IsEmail()
     email:string;
-    password:string;
+    @IsNumber()
+    age: number;
 }
 
 export class PostReDto{

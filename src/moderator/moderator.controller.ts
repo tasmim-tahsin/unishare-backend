@@ -95,10 +95,6 @@ export class ModeratorController {
   }
 
   
-  @Get(":username")
-  findByUsername(@Param("username") username: string) {
-    return this.moderatorService.getByUsername(username);
-  }
 
 
   // Delete user 
@@ -119,11 +115,6 @@ updateStatus(
 
 
 
-@Get(":id")
-findById(@Param("id") id: number) {
-  return this.moderatorService.getById(id);
-}
-
 
 
 //CreateStudentWithmoderator(OneTomany Example)
@@ -134,9 +125,9 @@ createStudentWithModerator(@Param('moderatorid') adminid: number, @Body() studen
 }
 
 
-@Get('listallstudentwithmoderator')
+@Get('listallstudentwithmoderator/')
 getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
-  return this.moderatorService.getAllStudent()
+  return this.moderatorService.getAllStudentWithModerator()
 }
 
 
@@ -147,10 +138,19 @@ getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
 
 
 
+//find user by username
+@Get(":username")
+findByUsername(@Param("username") username: string) {
+  return this.moderatorService.getByUsername(username);
+}
 
 
 
 
+@Get(":id")
+findById(@Param("id") id: number) {
+  return this.moderatorService.getById(id);
+}
 
   
 

@@ -1,5 +1,6 @@
 import { StudentEntity } from "src/student/student.entity";
-import {BeforeInsert, Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { CommonUserEntity } from "src/user/user.entity";
+import {BeforeInsert, Column, CreateDateColumn, Entity, OneToMany, OneToOne, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 
 @Entity("moderator")
@@ -57,4 +58,21 @@ export class UserEntity{
     @Column({ type: 'boolean', default: false })
     isActive: boolean;
     
+}
+
+
+@Entity("Contributor")
+export class CreateContributorEntity{
+      @PrimaryGeneratedColumn()
+      id: number;
+      @Column()
+      name:string;
+      @Column()
+      email:string;
+      @Column()
+      age: number;
+
+      @OneToOne(() => CommonUserEntity, commonuser => commonuser.createContributor)
+      commonuser:CommonUserEntity ; 
+
 }

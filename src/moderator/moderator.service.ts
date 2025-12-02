@@ -2,9 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateContributorDTO, CreateUserDto, PostReDto } from './moderator.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
-import { ModeratorEntity, UserEntity } from './moderator.entity';
+import { CreateContributorEntity, ModeratorEntity, UserEntity } from './moderator.entity';
 import { promises } from 'dns';
 import { StudentEntity } from 'src/student/student.entity';
+import { CommonUserEntity } from 'src/user/user.entity';
 
 @Injectable()
 export class ModeratorService {
@@ -15,7 +16,12 @@ export class ModeratorService {
 
     @InjectRepository(UserEntity) private userRepo: Repository<UserEntity>,
     
-    @InjectRepository(StudentEntity) private studentRepo: Repository<StudentEntity>){}
+    @InjectRepository(StudentEntity) private studentRepo: Repository<StudentEntity>,
+
+    @InjectRepository(CreateContributorEntity) private contributorRepo : Repository<CreateContributorEntity>,
+
+    @InjectRepository(CommonUserEntity) private commonuserRepo : Repository <CommonUserEntity>
+  ){}
    
     
 
@@ -108,7 +114,7 @@ export class ModeratorService {
    async deleteByUsername(username: string) {
    const result = await this.userRepo.delete({ username });
 
-   if (!result) {
+   if (result.affected===0) {
    throw new NotFoundException(`User with username '${username}' not found`);
    }
 
@@ -155,7 +161,7 @@ export class ModeratorService {
 
    }
 
-   getAllStudent(): Promise<ModeratorEntity[]>{
+   getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
     return this.moderatorRepo.find({relations: ['student']});
 
    }
