@@ -1,5 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne } from 'typeorm';
 import { CourseEntity } from './moderator/course.entity';
+import { StudentIDCard } from './studentidcard.entity';
 
 @Entity('student')
 export class StudentEntity {
@@ -40,4 +41,8 @@ export class StudentEntity {
 
   @OneToMany(() => CourseEntity, (course: CourseEntity) => course.student, { cascade: true })
   courses: CourseEntity[];
+
+  @OneToOne(() => StudentIDCard, idCard => idCard.student)
+  idCard: StudentIDCard;
+
 }

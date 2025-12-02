@@ -94,4 +94,37 @@ export class StudentController {
   }
 
 
+  // -------ID----
+
+  @Post(':id/idcard')
+  async createIDCard(
+    @Param('id', ParseIntPipe) studentId: number,
+    @Body() data: { cardNumber: string; issueDate: string },
+  ) {
+    const result = await this.studentService.createIDCard(studentId, data);
+    return result; // will return null if student not found
+  }
+
+
+
+
+
+  @Get(':id/idcard')
+  getIDCard(@Param('id', ParseIntPipe) studentId: number) {
+    return this.studentService.getIDCard(studentId);
+  }
+
+
+  @Patch(':id/idcard')
+  updateIDCard(
+    @Param('id', ParseIntPipe) studentId: number,
+    @Body() data: { cardNumber?: string; issueDate?: string },
+  ) {
+    return this.studentService.updateIDCard(studentId, data);
+  }
+
+
+
+
+
 }

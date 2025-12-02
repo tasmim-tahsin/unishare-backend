@@ -5,6 +5,7 @@ import { Repository, MoreThan } from 'typeorm';
 import { StudentEntity } from './student.entity';
 import { UserDto } from './student.dto';
 import { CourseEntity } from './moderator/course.entity';
+import { StudentIDCard } from './studentidcard.entity';
 
 @Injectable()
 export class StudentService {
@@ -17,6 +18,9 @@ export class StudentService {
 
     @InjectRepository(CourseEntity)
     private courseRepository: Repository<CourseEntity>,
+
+    @InjectRepository(StudentIDCard)
+    private idCardRepository: Repository<StudentIDCard>,
   ) { }
 
 
@@ -127,5 +131,45 @@ export class StudentService {
   deleteCourse(courseId: number) {
     return this.courseRepository.delete(courseId);
   }
+
+
+  // ----------ID Card----
+
+  // Create IDCard by studentId
+  async createIDCard(
+    studentId: number,
+    data: { cardNumber: string; issueDate: string },
+  ): Promise<StudentIDCard | null> {
+    const student = await this.studentRepository.findOne({ where: { id: studentId } });
+    if (!student) return null;
+
+    const card = this.idCardRepository.create({ ...data, student });
+    return this.idCardRepository.save(card);
+  }
+
+  // Get IDCard by studentId
+  async getIDCard(studentId: number): Promise<StudentIDCard | null> {
+    return this.idCardRepository.findOne({
+      where: { student: { id: studentId } },
+    });
+  }
+
+  // Update IDCard by studentId
+  async updateIDCard(
+    studentId: number,
+    data: Partial<StudentIDCard>,
+  ): Promise<StudentIDCard | null> {
+    const card = await this.idCardRepository.findOne({
+      where: { student: { id: studentId } },
+    });
+
+    if (!card) return null;
+
+    Object.assign(card, data);
+    return this.idCardRepository.save(card);
+  }
+
+
+
 
 }
