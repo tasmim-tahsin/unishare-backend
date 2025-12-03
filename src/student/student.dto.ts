@@ -19,11 +19,13 @@ export class UserDto {
   status: string;
 
 
-  // @IsNotEmpty()
-  // @IsString()
-  // @MinLength(6)
-  // @Matches(/[A-Z]/, { message: 'Password must have one Upercase letter' })
-  // password: string;
+  @IsNotEmpty()
+  @IsString()
+  @MinLength(6, { message: "Password must be at least 6 characters" })
+  @Matches(/[A-Z]/, { message: 'Password must have at least one uppercase letter' })
+  password: string; // ✅ Add this
+
+
 
   // @IsOptional()
   // @IsString()
@@ -42,8 +44,6 @@ export class UserDto {
   @IsString()
   @Matches(/^(male|female)$/i, { message: 'Gender must be either male or female' })
   gender: string;
-
-
 
 
   @IsNotEmpty()

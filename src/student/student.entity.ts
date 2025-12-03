@@ -1,6 +1,7 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany, OneToOne } from 'typeorm';
 import { CourseEntity } from './moderator/course.entity';
 import { StudentIDCard } from './studentidcard.entity';
+import { Exclude } from 'class-transformer';
 
 @Entity('student')
 export class StudentEntity {
@@ -24,8 +25,10 @@ export class StudentEntity {
   @Column({ nullable: true, unique: true })
   email: string;
 
-  // @Column({ nullable: true })
-  // password: string;
+
+  @Column({ nullable: true })
+  @Exclude()
+  password: string; // ✅ Add this
 
   // @Column({ nullable: true })
   // phoneNumber: string;

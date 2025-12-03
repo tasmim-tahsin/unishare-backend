@@ -1,5 +1,5 @@
-// student.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { Injectable, NotFoundException, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
 //import { StudentEntity } from './student.entity';
@@ -9,6 +9,10 @@ import { CourseEntity } from './moderator/course.entity';
 
 import { StudentIDCard } from './studentidcard.entity'; // correct
 import { StudentEntity } from './student.entity';      // correct
+//
+
+import * as bcrypt from 'bcrypt';
+
 
 
 @Injectable()
@@ -31,9 +35,59 @@ export class StudentService {
   // ----------------------------
   // Register / Create Student
   // ----------------------------
-  registerUser(student: UserDto): Promise<StudentEntity> {
-    return this.studentRepository.save(student);
+  async registerUser(student: UserDto): Promise<StudentEntity> {
+    ///////////////////////////////////////////////////////
+    // Check if student already exists
+    const existingStudent = await this.studentRepository.findOne({ where: { email: student.email } });
+    if (existingStudent) {
+      throw new HttpException('Student already exists', HttpStatus.BAD_REQUEST);
+    }
+
+    // Hash password before saving
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(student.password, salt);
+
+    const newStudent = this.studentRepository.create({
+      ...student,
+      password: hashedPassword,
+    });
+    ////////////////////////////////////////////////
+
+
+
+
+    return this.studentRepository.save(newStudent);
   }
+
+  /////////////////
+  // ----------------------------
+  // Validate Student Login
+  // ----------------------------
+  async validateStudent(email: string, password: string): Promise<StudentEntity> {
+    const student = await this.studentRepository.findOne({ where: { email } });
+    if (!student) {
+      throw new HttpException('Student not found', HttpStatus.NOT_FOUND);
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, student.password);
+    if (!isPasswordValid) {
+      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+    }
+
+    return student;
+  }
+  ////////////////////
+
+
+
+
+
+
+
+
+
+
+
 
   // ----------------------------
   // Update Status

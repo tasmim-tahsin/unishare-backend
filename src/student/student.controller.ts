@@ -15,6 +15,20 @@ export class StudentController {
     return this.studentService.registerUser(student);
   }
 
+  // ----------------------------
+  // Login Student//////////////////////////////
+  // ----------------------------
+  @Post('login')
+  async loginStudent(@Body() body: { email: string; password: string }) {
+    const { email, password } = body;
+    return this.studentService.validateStudent(email, password);
+  }
+
+
+
+  ////////////////////
+
+
   // Update Status
   @Patch('status/:id')
   changeStatus(@Param('id') id: number, @Body('status') status: string) {
@@ -61,7 +75,7 @@ export class StudentController {
 
 
 
-  // ----------------------
+  // ----------course------------
 
 
   @Post('createcoursewithstudent')
