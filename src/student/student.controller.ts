@@ -1,6 +1,9 @@
 import { Controller, Post, Body, Get, Param, Patch, Put, Delete, Query, ParseIntPipe, DefaultValuePipe } from '@nestjs/common';
 import { StudentService } from './student.service';
 import { UserDto } from './student.dto';
+import { JwtGuard } from '../auth/jwt.guard';
+import { UseGuards } from '@nestjs/common';
+
 
 @Controller('student')
 export class StudentController {
@@ -97,6 +100,7 @@ export class StudentController {
   // -------ID----
 
   @Post(':id/idcard')
+  @UseGuards(JwtGuard)
   async createIDCard(
     @Param('id', ParseIntPipe) studentId: number,
     @Body() data: { cardNumber: string; issueDate: string },
@@ -110,12 +114,14 @@ export class StudentController {
 
 
   @Get(':id/idcard')
+  @UseGuards(JwtGuard)
   getIDCard(@Param('id', ParseIntPipe) studentId: number) {
     return this.studentService.getIDCard(studentId);
   }
 
 
   @Patch(':id/idcard')
+  @UseGuards(JwtGuard)
   updateIDCard(
     @Param('id', ParseIntPipe) studentId: number,
     @Body() data: { cardNumber?: string; issueDate?: string },
@@ -127,4 +133,6 @@ export class StudentController {
 
 
 
-}
+
+
+}   
