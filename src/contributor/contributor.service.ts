@@ -7,7 +7,6 @@ import { Material } from '../material/material.entity';
 import { CreateContributorDto, LoginDto, UpdateContributorDto, UpdateProfileDto, AddMaterialDto } from './contributor.dto';
 import bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
-import { profile } from 'console';
 
 
 @Injectable()
@@ -196,10 +195,10 @@ export class ContributorService {
     if (material.contributor.id !== contributorId) {
       throw new HttpException('You are not allowed to delete this material', HttpStatus.FORBIDDEN);
     }
-    
+
     await this.materialRepo.remove(material);
 
     return { message: 'Material deleted successfully' };
-}
+  }
 
 }
