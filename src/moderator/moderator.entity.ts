@@ -1,5 +1,5 @@
 import { AdminEntity } from "src/admin/admin.entity";
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
 export class ModeratorEntity {
@@ -21,4 +21,7 @@ export class ModeratorEntity {
 
     @ManyToOne(() => AdminEntity, admin => admin.moderators)
     admin: AdminEntity;
+
+    @OneToOne(() => AdminEntity, admin => admin.moderator)
+    adminModerator: AdminEntity;
 }

@@ -1,14 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
+import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, loginDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
 import { AdminEntity } from './admin.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { ModeratorEntity } from 'src/moderator/moderator.entity';
-
+import { User } from 'src/user/user.entity';
+import e from 'express';
+import { JwtService } from '@nestjs/jwt';
 @Injectable()
 export class AdminService {
+  // addAdmin(myobj: CreateAdminDTO): CreateAdminDTO | PromiseLike<CreateAdminDTO> {
+  //   throw new Error('Method not implemented.');
+  // }
+  // findOne(logindata: loginDTO) {
+  //   throw new Error('Method not implemented.');
+  // }
   constructor(@InjectRepository(AdminEntity) private adminRepository:Repository<AdminEntity>,
-@InjectRepository(ModeratorEntity) private moderatorRepo:Repository<ModeratorEntity> ) {}
+@InjectRepository(ModeratorEntity) private moderatorRepo:Repository<ModeratorEntity>,
+@InjectRepository(User) private userRepo:Repository<User>,
+private jwtService: JwtService ) {}
     getHello(): string {
     return 'Hello from Admin Service!';
   }
@@ -78,7 +88,8 @@ export class AdminService {
   async updateStatus(id: string, isActive: boolean) {
     const user = await this.adminRepository.findOne({ where: { id } });
     if (!user) {
-      return { message: `User with ID: ${id} not found.` };
+      throw new Error (`User with ID: ${id} not found.`);
+      // return { message: `User with ID: ${id} not found.` };
     }
     user.isActive = isActive;
     return await this.adminRepository.save(user);
@@ -99,5 +110,44 @@ export class AdminService {
   getAllModeratorsWithAdmin(): Promise<AdminEntity[]> {
     return this.adminRepository.find({ relations: ['moderators'] });
   }
+  getAllModerators(): Promise<ModeratorEntity[]> {
+    return this.moderatorRepo.find({ relations: ['admin'] });
+  }
+
+  async createUser(userData: User): Promise<User>{
+    const user = this.adminRepository.create(userData);
+    return this.userRepo.save(user);
+  }
+  async deleteModerator(id: string){
+    const res=await this.moderatorRepo.delete(id);
+    if(res.affected===0){
+      throw new Error("Moderator not found");
+    }
+    else{
+    return { message: `Moderator with ID: ${id} has been removed.` };
+    }
+  }
+  async updateModerator(id: string, moderatorData: ModeratorEntity): Promise<ModeratorEntity> {
+    const moderator = await this.moderatorRepo.findOneBy({ id: Number(id) });
+    if (!moderator) {
+      throw new Error(`Moderator with ID: ${id} not found.`);
+    }
+    else {
+      Object.assign(moderator, moderatorData);
+      return this.moderatorRepo.save(moderator);
+    }
+  }
+
+  async addAdmin(myobj: CreateAdminDTO): Promise<AdminEntity> {
+        const admin = this.adminRepository.create(myobj);
+        return await this.adminRepository.save(admin);
+    }
+
+
+  async findOne( logindata:loginDTO): Promise<any> {
+        return await this.adminRepository.findOneBy({email:logindata.email});
+      }
+
+
   
-} 
+}

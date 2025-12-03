@@ -1,6 +1,6 @@
 import { ModeratorEntity } from 'src/moderator/moderator.entity';
-import { Entity, Column, PrimaryColumn, BeforeInsert, OneToMany } from 'typeorm';
-
+import { User } from 'src/user/user.entity';
+import { Entity, Column, PrimaryColumn, BeforeInsert, OneToMany, OneToOne, JoinColumn } from 'typeorm';
 @Entity("admin")
 export class AdminEntity {
   
@@ -29,6 +29,18 @@ export class AdminEntity {
 
   @OneToMany(() => ModeratorEntity, moderator => moderator.admin, { cascade: true })
   moderators: ModeratorEntity[];
+
+  // @OneToOne(() => User, user => user.user, { cascade: true })
+  // @JoinColumn()
+  // user: User;
+
+  @OneToOne(() => User, user => user.admin, { onDelete: 'CASCADE' })
+  @JoinColumn()
+  user: User;
+
+  @OneToOne(() => ModeratorEntity, moderator => moderator.admin)
+  moderator: ModeratorEntity;
+  
 }
 
 

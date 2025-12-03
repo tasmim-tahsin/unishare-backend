@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsAlpha, Matches, IsNotEmpty, IsNumberString, IsBoolean, IsBooleanString, IsAlphanumeric, IsOptional, IsNumber } from 'class-validator';
+import { IsString, IsEmail, IsAlpha, Matches, IsNotEmpty, IsNumberString, IsBoolean, IsBooleanString, IsAlphanumeric, IsOptional, IsNumber, IsEnum } from 'class-validator';
 // export class CreateAdminDTO{
 //     @IsNotEmpty()
 //     @Matches(/^[A-Za-z\s]+$/)
@@ -13,6 +13,7 @@ import { IsString, IsEmail, IsAlpha, Matches, IsNotEmpty, IsNumberString, IsBool
 //     @Matches(/^[0-9]{10,17}$/)
 //     nidNumber: string;
 // }
+
 export class CreateAdminDTO{
     @IsOptional()
     @IsString()
@@ -30,8 +31,8 @@ export class CreateAdminDTO{
     @IsOptional()
     @IsBoolean()
     isActive:boolean;
-
 }
+
 export class UpdatePhoneDTO{
     @IsNumber()
     phone:number;
@@ -60,4 +61,11 @@ export class UpdateAdminDTO{
 export class UpdatePasswordDTO{
     oldpassword:string;
     newpassword:string;
+}
+export class loginDTO{
+    @IsEmail()
+    email:string;
+
+    @IsString()
+    password:string;
 }

@@ -1,10 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res, UploadedFile, UseInterceptors, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors, UsePipes, ValidationPipe } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
 import { AdminEntity } from './admin.entity';
 import { ModeratorEntity } from 'src/moderator/moderator.entity';
+import { User } from 'src/user/user.entity';
+import { AuthGuard } from './auth/auth.guard';
 
 @Controller("admin") //admin/createadmin
 export class AdminController {
@@ -115,4 +117,36 @@ export class AdminController {
     return this.adminService.getAllModeratorsWithAdmin();
   }
 
+  @Get("getallmoderators/")
+  getAllModerators(): Promise<ModeratorEntity[]> {
+    return this.adminService.getAllModerators();
+  }
+
+  @Post('createuser')
+  createUser(@Body() userData: User): Promise<User> {
+    return this.adminService.createUser(userData);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('deletemoderatorwithadmin/:id')
+  deleteModeratorWithAdmin(@Param('id') id: string) {
+    return this.adminService.deleteModerator(id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Put('updatemoderator/:id')
+  updateModerator(@Param('id') id: string, @Body() moderatorData: ModeratorEntity): Promise<ModeratorEntity> {
+    return this.adminService.updateModerator(id, moderatorData);
+  }
+
+
+
+  @Post('addadmin')
+    @UsePipes(new ValidationPipe)
+    async addUser(@Body() myobj: CreateAdminDTO): Promise<CreateAdminDTO> {
+        return this.adminService.addAdmin(myobj);
+    }
+  
+
+  
 }
