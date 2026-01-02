@@ -2,7 +2,7 @@ import { Body, Controller, Post,UsePipes, UseInterceptors, UploadedFile, Validat
 import { AuthService } from './auth.service';
 import { CreateAdminDTO, loginDTO } from 'src/admin/admin.dto';
 import * as bcrypt from 'bcrypt';
-import { AdminEntity } from '../admin.entity';
+import { AdminEntity } from '../admin/admin.entity';
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}

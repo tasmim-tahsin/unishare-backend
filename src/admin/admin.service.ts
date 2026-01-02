@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, loginDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
 import { AdminEntity } from './admin.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,6 +7,8 @@ import { ModeratorEntity } from 'src/moderator/moderator.entity';
 import { User } from 'src/user/user.entity';
 import e from 'express';
 import { JwtService } from '@nestjs/jwt';
+import { MailerService } from '@nestjs-modules/mailer';
+import { Exception } from 'handlebars';
 @Injectable()
 export class AdminService {
   // addAdmin(myobj: CreateAdminDTO): CreateAdminDTO | PromiseLike<CreateAdminDTO> {
@@ -18,7 +20,10 @@ export class AdminService {
   constructor(@InjectRepository(AdminEntity) private adminRepository:Repository<AdminEntity>,
 @InjectRepository(ModeratorEntity) private moderatorRepo:Repository<ModeratorEntity>,
 @InjectRepository(User) private userRepo:Repository<User>,
-private jwtService: JwtService ) {}
+private jwtService: JwtService, private readonly mailerService: MailerService ) {}
+
+
+
     getHello(): string {
     return 'Hello from Admin Service!';
   }
@@ -61,7 +66,7 @@ private jwtService: JwtService ) {}
   async updatePhone(email: string, updatePhoneDTO: UpdatePhoneDTO) {
     const user = await this.adminRepository.findOne({ where: { email } });
      if (!user) {
-      return { message: `User with : ${email} not found.` };
+      throw new NotFoundException(`User with email: ${email} not found.`);
     }  
     user.phone = updatePhoneDTO.phone;
     return await this.adminRepository.save(user);
@@ -80,7 +85,7 @@ private jwtService: JwtService ) {}
   async deleteUser(id: string) {
     const result = await this.adminRepository.delete(id);
     if (result.affected === 0) {
-      return { message: `User with ID: ${id} not found.` };
+     throw new NotFoundException(`User with ID: ${id} not found.`);
     }
     return { message: `User ${id} has been removed` };
   }
@@ -88,7 +93,7 @@ private jwtService: JwtService ) {}
   async updateStatus(id: string, isActive: boolean) {
     const user = await this.adminRepository.findOne({ where: { id } });
     if (!user) {
-      throw new Error (`User with ID: ${id} not found.`);
+      throw new NotFoundException(`User with ID: ${id} not found.`);
       // return { message: `User with ID: ${id} not found.` };
     }
     user.isActive = isActive;
@@ -107,21 +112,29 @@ private jwtService: JwtService ) {}
     }
   }
 
-  getAllModeratorsWithAdmin(): Promise<AdminEntity[]> {
+  getAllModeratorsWithAdmin(id:string): Promise<AdminEntity[]> {
     return this.adminRepository.find({ relations: ['moderators'] });
   }
-  getAllModerators(): Promise<ModeratorEntity[]> {
-    return this.moderatorRepo.find({ relations: ['admin'] });
+  getAllModerators(id:string): Promise<ModeratorEntity[]> {
+    return this.moderatorRepo.find({
+      where: {
+        admin: { id: id }
+      },
+      relations: ['admin']
+    });
   }
 
   async createUser(userData: User): Promise<User>{
     const user = this.adminRepository.create(userData);
+    if(!user){
+      throw new UnauthorizedException('User creation failed');
+    }
     return this.userRepo.save(user);
   }
   async deleteModerator(id: string){
     const res=await this.moderatorRepo.delete(id);
     if(res.affected===0){
-      throw new Error("Moderator not found");
+      throw new NotFoundException(`Moderator with ID: ${id} not found.`);
     }
     else{
     return { message: `Moderator with ID: ${id} has been removed.` };
@@ -148,6 +161,65 @@ private jwtService: JwtService ) {}
         return await this.adminRepository.findOneBy({email:logindata.email});
       }
 
+
+
+    async sendWelcomeEmail(to: string, username: string) {
+    await this.mailerService.sendMail({
+      to, // receiver email
+      subject: 'Welcome to Our App!',
+      text: `Hello, welcome to our app.`,
+      html: `<body style="font-family: Arial, sans-serif; background: #f6f7fb; padding: 30px;">
+    <div style="max-width: 550px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+
+      <h2 style="text-align: center; color: #4c6ef5; margin-bottom: 10px;">🎉 Welcome to UniShare!</h2>
+
+      <p style="font-size: 16px; color: #333;">
+        Hi {{username}},
+      </p>
+
+      <p style="font-size: 15px; color: #444;">
+        We're excited to have you onboard! Your account has been successfully created, and you're all set to explore everything we offer.
+      </p>
+
+      <p style="font-size: 15px; color: #444;">
+        Here's a quick overview:
+      </p>
+
+      <ul style="padding-left: 20px; color: #444; font-size: 15px; line-height: 1.6;">
+        <li>Access personalized features</li>
+        <li>Stay updated with notifications</li>
+        <li>Quick and secure login</li>
+      </ul>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <a href="{{loginLink}}" 
+           style="background: #4c6ef5; padding: 12px 25px; color: white; text-decoration: none; border-radius: 8px; font-size: 16px;">
+          Login to Your Account
+        </a>
+      </div>
+
+      <p style="margin-top: 25px; color: #555; font-size: 14px;">
+        If you didn’t create this account, please ignore this email or contact our support team.
+      </p>
+
+      <p style="margin-top: 20px; font-size: 12px; color: #888; text-align: center;">
+        — The UniShare Team
+      </p>
+
+    </div>
+  </body>`,   // you can send HTML too
+      // or use template: { template: './welcome', context: { username } }
+    });
+  }
+
+  getModeratorByAdminId(id:string): Promise<ModeratorEntity[]> {
+    return this.moderatorRepo.find({
+      where: {
+        admin: { id: id }
+      },
+      relations: ['admin']
+    });
+  }
 
   
 }

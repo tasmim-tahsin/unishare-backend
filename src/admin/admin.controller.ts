@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors, UsePipes, ValidationPipe } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
+import { CreateAdminDTO, CreateCollaboratorDTO, CreateModeratorDTO, CreateStudentDTO, loginDTO, UpdateAdminDTO, UpdatePasswordDTO, UpdatePhoneDTO } from './admin.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
 import { AdminEntity } from './admin.entity';
 import { ModeratorEntity } from 'src/moderator/moderator.entity';
 import { User } from 'src/user/user.entity';
-import { AuthGuard } from './auth/auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
+import * as bcrypt from 'bcrypt';
 
 @Controller("admin") //admin/createadmin
 export class AdminController {
@@ -112,18 +113,28 @@ export class AdminController {
     return this.adminService.createmoderatorwithadmin(adminid,moderatordata);
   }
     
-  @Get("getallmoderatorswithadmin/")
-  getAllModeratorsWithAdmin(): Promise<AdminEntity[]> {
-    return this.adminService.getAllModeratorsWithAdmin();
+  @Get("getallmoderatorswithadmin/:id")
+  getAllModeratorsWithAdmin(@Param('id') id:string): Promise<AdminEntity[]> {
+    return this.adminService.getAllModeratorsWithAdmin(id);
   }
 
-  @Get("getallmoderators/")
-  getAllModerators(): Promise<ModeratorEntity[]> {
-    return this.adminService.getAllModerators();
+  @Get("getmoderatorbyadminid/:id")
+  getModeratorByAdminId(@Param('id') id:string): Promise<ModeratorEntity[]> {
+    return this.adminService.getModeratorByAdminId(id);
   }
 
+  @Get("getallmoderators/:id")
+  getAllModerators(@Param('id') id:string): Promise<ModeratorEntity[]> {
+    return this.adminService.getAllModerators(id);
+  }
+
+  @UseGuards(AuthGuard)
   @Post('createuser')
-  createUser(@Body() userData: User): Promise<User> {
+  async createUser(@Body() userData: User): Promise<User> {
+    const salt = await bcrypt.genSalt();
+    const hashedpassword = await bcrypt.hash(userData.password, salt); 
+    userData.password= hashedpassword;
+    await this.adminService.sendWelcomeEmail(userData.email, userData.fullName ?? 'User');
     return this.adminService.createUser(userData);
   }
 
@@ -146,7 +157,18 @@ export class AdminController {
     async addUser(@Body() myobj: CreateAdminDTO): Promise<CreateAdminDTO> {
         return this.adminService.addAdmin(myobj);
     }
-  
 
-  
+
+     @Post('sendtestmail')
+  async sendTest(@Body() body: { email: string; name?: string }) {
+    await this.adminService.sendWelcomeEmail(body.email, body.name ?? 'User');
+    return { ok: true, message: 'Email sent (or queued).' };
+  }
+
+  @Post('login')
+    @UsePipes(new ValidationPipe)
+    async login(@Body() logindata:loginDTO): Promise<any> {
+        return this.adminService.findOne( logindata);
+    }
+
 }
