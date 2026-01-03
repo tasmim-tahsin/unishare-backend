@@ -4,30 +4,27 @@ import { AdminService } from '../admin/admin.service';
 import { CreateAdminDTO, loginDTO } from 'src/admin/admin.dto';
 import * as bcrypt from 'bcrypt';
 import { AdminEntity } from '../admin/admin.entity';
+import { CreateUserDto, LoginDto } from 'src/user/user.dto';
+import { User } from 'src/user/user.entity';
+import { UserService } from 'src/user/user.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private adminService: AdminService, 
+    private adminService: AdminService,
+    private userService: UserService, 
     private jwtService: JwtService
   ) {}
 
   
-  async signUp(myobj: AdminEntity): Promise<AdminEntity> {
-    return await this.adminService.addAdmin(myobj);
+  async signUp(myobj: CreateUserDto): Promise<User> {
+    return await this.userService.createUser(myobj);
 }
 
 
-  async signIn( logindata:loginDTO): Promise<{ access_token: string }> {
-    const user = await this.adminService.findOne(logindata);
-   if (!user) {
-    throw new UnauthorizedException();
-   }
-    const isMatch = await bcrypt.compare(logindata.password, user.password);
-    if (!isMatch) {
-      throw new UnauthorizedException();
-    }
-    const payload = logindata;
+  async signIn( logindata:LoginDto): Promise<{ access_token: string }> {
+    const user = await this.userService.findOne( logindata);
+    const payload = { email: user.user.email};
     return {
       access_token: await this.jwtService.signAsync(payload),
     };

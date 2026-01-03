@@ -28,10 +28,12 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { jwtConstants } from './constants';
 import { AdminModule } from 'src/admin/admin.module';
+import { UserModule } from 'src/user/user.module';
 
 @Module({
   imports: [
     AdminModule,
+    UserModule,
     JwtModule.register({
       global: true,
       secret: jwtConstants.secret,

@@ -5,7 +5,6 @@ import { CreateUserDto } from "./user.dto";
 import { Repository } from "typeorm";
 import { loginDTO } from "src/admin/admin.dto";
 import * as bcrypt from 'bcrypt';
-import { Http2ServerResponse } from "node:http2";
 
 @Injectable()
 export class UserService {
@@ -19,11 +18,17 @@ export class UserService {
     } catch (error) {
       throw new HttpException('Error creating user', 500);
     }
-    return user;
+    // Remove password before returning
+    const { password, ...safeUser } = user;
+    return safeUser as User;
   }
+
+
   async getAllUsers(): Promise<User[]> {
     return this.userRepository.find();
   }
+
+
   async findOne(logindata: loginDTO): Promise<any> {
     const user = await this.userRepository.findOneBy({
       email: logindata.email,
@@ -44,7 +49,6 @@ export class UserService {
 
     // NEVER return password
     const { password, ...safeUser } = user;
-
     return {
       message: 'Login successful',
       user: safeUser,
