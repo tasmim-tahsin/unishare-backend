@@ -25,6 +25,7 @@ export class AuthService {
   async signIn( logindata:LoginDto): Promise<{ access_token: string }> {
     const user = await this.userService.findOne( logindata);
     const payload = { email: user.user.email};
+    // console.log(user.user.email);
     return {
       access_token: await this.jwtService.signAsync(payload),
     };
