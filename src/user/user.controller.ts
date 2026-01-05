@@ -24,4 +24,9 @@ export class UserController {
     async login(@Body() logindata:LoginDto): Promise<any> {
         return this.userService.findOne( logindata);
     }
+
+    @Get('getuser/:email')
+    async getUserByEmail(@Param('email') email: string): Promise<User> {
+        return this.userService.getUserByEmail(email);
+    }
 }

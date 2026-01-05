@@ -54,4 +54,14 @@ export class UserService {
       user: safeUser,
     };
   }
+
+  async getUserByEmail(email: string): Promise<User> {
+    const user = await this.userRepository.findOneBy({ email });
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    // Remove password before returning
+    const { password, ...safeUser } = user;
+    return safeUser as User;
+  }
 }

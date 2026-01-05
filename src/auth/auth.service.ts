@@ -1,33 +1,43 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AdminService } from '../admin/admin.service';
-import { CreateAdminDTO, loginDTO } from 'src/admin/admin.dto';
-import * as bcrypt from 'bcrypt';
-import { AdminEntity } from '../admin/admin.entity';
+import { UserService } from 'src/user/user.service';
 import { CreateUserDto, LoginDto } from 'src/user/user.dto';
 import { User } from 'src/user/user.entity';
-import { UserService } from 'src/user/user.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private adminService: AdminService,
-    private userService: UserService, 
-    private jwtService: JwtService
+    private userService: UserService,
+    private jwtService: JwtService,
   ) {}
 
-  
   async signUp(myobj: CreateUserDto): Promise<User> {
-    return await this.userService.createUser(myobj);
+    return this.userService.createUser(myobj);
+  }
+
+  async signIn(logindata: LoginDto): Promise<string> {
+    const result = await this.userService.findOne(logindata);
+
+    if (!result?.user) {
+      throw new UnauthorizedException();
+    }
+
+    const payload = {
+      email: result.user.email,
+      name: result.user.name,
+      role: result.user.role,
+    };
+
+    return this.jwtService.sign(payload);
+  }
+
+
+  async verify(token: string): Promise<any> {
+  try {
+    return await this.jwtService.verifyAsync(token);
+  } catch {
+    throw new UnauthorizedException();
+  }
 }
 
-
-  async signIn( logindata:LoginDto): Promise<{ access_token: string }> {
-    const user = await this.userService.findOne( logindata);
-    const payload = { email: user.user.email};
-    // console.log(user.user.email);
-    return {
-      access_token: await this.jwtService.signAsync(payload),
-    };
-  }
 }
