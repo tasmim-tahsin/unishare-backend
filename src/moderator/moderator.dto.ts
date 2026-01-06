@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsAlpha, IsStrongPassword, IsMobilePhone, IsNumber } from "class-validator";
+import { IsEmail, IsString, IsAlpha, IsStrongPassword, IsMobilePhone, IsNumber, IsNotEmpty, MinLength } from "class-validator";
 import { IsNull } from "typeorm/browser";
 // import { IsPassword } from "node_modules/@samofprog/nestjs-password-validator/dist/types";
 
@@ -20,6 +20,7 @@ export class CreateModeratorDTO {
     name: string;
     status: string;
   }
+ 
   export class CreateContributorDTO{
     @IsString()
     name:string;
@@ -60,6 +61,11 @@ export class PostReDto{
 
 }
 
+export class updatephnDTO{
+  
+  phonenumber:string;
+}
+
 //Lab Task-3
 
 export class CreateUserDto {
@@ -67,4 +73,18 @@ export class CreateUserDto {
   username: string;
   fullName: string;
   isActive?: boolean;
+}
+
+///Regsister User 
+export class RegisterUsertDto {
+  @IsNotEmpty()
+  @IsString()
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsNotEmpty()
+  @MinLength(6)
+  password: string;
 }

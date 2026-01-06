@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseInterceptors} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UploadedFile, UseInterceptors} from '@nestjs/common';
 import { ModeratorService} from './moderator.service';
-import { CreateContributorDTO, CreateUserDto, PostReDto } from './moderator.dto';
+import { CreateContributorDTO, CreateUserDto, PostReDto, RegisterUsertDto, updatephnDTO } from './moderator.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage, MulterError } from 'multer';
-import { ModeratorEntity } from './moderator.entity';
+import { CreateContributorEntity, ModeratorEntity } from './moderator.entity';
 import { StudentEntity } from 'src/student/student.entity';
+import { CommonUserEntity } from 'src/user/user.entity';
 
 @Controller('moderator')
 export class ModeratorController {
@@ -21,12 +22,15 @@ export class ModeratorController {
     getResource(@Param('id') id: number): object {
     return this.moderatorService.getResource(id);
   }
-
-  @Post("createcontributor")
-  createContributor(@Body() myobj:CreateContributorDTO): object {
-    return this.moderatorService.createContributor(myobj);
+///////////////////////////OneToOne
+  
+  @Post('createuser')
+  async createUser(
+    @Body() body: { commonUser: CommonUserEntity; contributor: CreateContributorEntity },
+  ) {
+    return this.moderatorService.createCommonUser(body.commonUser, body.contributor);
   }
-
+///////////////////////
 
   @Get('getbyid/:id')
   getById(@Param('id') id: number): object {
@@ -98,10 +102,10 @@ export class ModeratorController {
 
 
   // Delete user 
-  @Delete(":username")
-  deleteUser(@Param("username") username: string) {
-  return this.moderatorService.deleteByUsername(username);
-}
+//   @Delete(":username")
+//   deleteUser(@Param("username") username: string) {
+//   return this.moderatorService.deleteByUsername(username);
+// }
 
 
 @Patch(":username/status")
@@ -119,16 +123,38 @@ updateStatus(
 
 //CreateStudentWithmoderator(OneTomany Example)
 @Post('createstudentwithmoderator/:moderatorid')
-createStudentWithModerator(@Param('moderatorid') adminid: number, @Body() studentdata: StudentEntity): object {
-  return this.moderatorService.createStudentWithModerator(adminid, studentdata)
+createStudentWithModerator(@Param('moderatorid') id: number, @Body() studentdata: StudentEntity): object {
+  return this.moderatorService.createStudentWithModerator(id, studentdata)
 
 }
 
 
-@Get('listallstudentwithmoderator/')
-getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
-  return this.moderatorService.getAllStudentWithModerator()
+
+
+
+//delete Moderator
+@Delete("delete/:id")
+deleteModerator(@Param("id") id: number) {
+return this.moderatorService.deleteModeratorById(id);
 }
+
+
+
+@Patch("updatephn/:id")
+updatePhoneNumber(@Param("id") id: number,@Body() data: updatephnDTO){
+  return this.moderatorService.updatePhoneNumber(id, data);
+}
+
+
+@Put('update-full/:id')
+updateModeratorFull(
+  @Param('id') id: number,
+  @Body() data: PostReDto
+) {
+  return this.moderatorService.updateModeratorFull(id, data);
+}
+
+
 
 
 
@@ -152,10 +178,85 @@ findById(@Param("id") id: number) {
   return this.moderatorService.getById(id);
 }
 
+
+@Post('register/')
+register(@Body() dto: RegisterUsertDto) {
+  return this.moderatorService.registerUser(dto);
+}
+
+@Get('listallstudentwithmoderator/:id')
+getAllStudentWithModerator(@Param("id") id: number): Promise<ModeratorEntity[]>{
+  return this.moderatorService.getAllStudentWithModerator()
+}
+
+@Get('getallmoderator/listallmoderatorwithstudent/')
+getAllModeratorwithStudent(): Promise<StudentEntity[]>{
+  return this.moderatorService.getAllModeratorWithStudent()
+
+}
+
+
   
 
    
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+//  // ------------------------
+//   // Add product to category
+//   // ------------------------
+//   @Post(':productId/categories/:categoryId')
+//   addProductToCategory(
+//     @Param('productId') productId: number,
+//     @Param('categoryId') categoryId: number,
+//   ) {
+//     return this.productService.addProductToCategory(productId, categoryId);
+//   }
+
+
+//   // Remove product from category
+//   // ------------------------
+//   @Delete(':productId/categories/:categoryId')
+//   removeProductFromCategory(
+//     @Param('productId') productId: number,
+//     @Param('categoryId') categoryId: number,
+//   ) {
+//     return this.productService.removeProductFromCategory(productId, categoryId);
+//   }
+
+
+//   // Get all products with categories
+//   // ------------------------
+//   @Get()
+//   getProductsWithCategories() {
+//     return this.productService.getProductsWithCategories();
+//   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // return {
 //   message: 'PDF uploaded successfully!',

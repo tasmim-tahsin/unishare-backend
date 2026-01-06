@@ -14,7 +14,8 @@ export class CommonUserEntity {
     @Column()
     age: number;
 
-    @OneToOne(()=>CreateContributorEntity, createcontributor =>createcontributor.commonuser, { cascade: true})
+
+    @OneToOne(() => CreateContributorEntity, createcontributor => createcontributor.commonuser, { cascade: true })
 
     @JoinColumn()
     createContributor: CreateContributorEntity;
