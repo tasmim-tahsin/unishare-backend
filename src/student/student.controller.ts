@@ -15,9 +15,8 @@ export class StudentController {
     return this.studentService.registerUser(student);
   }
 
-  // ----------------------------
-  // Login Student//////////////////////////////
-  // ----------------------------
+
+  //// Login Student////
   @Post('login')
   async loginStudent(@Body() body: { email: string; password: string }) {
     const { email, password } = body;
@@ -26,7 +25,7 @@ export class StudentController {
 
 
 
-  ////////////////////
+
 
 
   // Update Status
@@ -111,7 +110,7 @@ export class StudentController {
   }
 
 
-  // -------ID----
+  // -------ID-------
 
   @Post(':id/idcard')
   @UseGuards(JwtGuard)
