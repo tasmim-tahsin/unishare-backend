@@ -4,7 +4,7 @@ import { Repository } from "typeorm";
 import * as bcrypt from "bcrypt";
 
 import { User } from "./users.entity";
-import { CreateUserDto } from "./create-user.dto";
+import { CreateUserDto } from "./uniuser.dto";
 
 @Injectable()
 export class UsersService {
