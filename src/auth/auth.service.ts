@@ -32,12 +32,12 @@ export class AuthService {
   }
 
 
-  async verify(token: string): Promise<any> {
-  try {
-    return await this.jwtService.verifyAsync(token);
-  } catch {
-    throw new UnauthorizedException();
-  }
-}
+  // async verify(token: string): Promise<any> {
+  // try {
+  //   return await this.jwtService.verifyAsync(token);
+  // } catch {
+  //   throw new UnauthorizedException();
+  // }
+// }
 
 }
