@@ -23,21 +23,13 @@ export class AuthService {
     }
 
     const payload = {
+      id: result.user.id,
       email: result.user.email,
-      name: result.user.name,
-      role: result.user.role,
+      name: result.user.fullName,
+      role: result.user.userType,
     };
 
     return this.jwtService.sign(payload);
   }
-
-
-  // async verify(token: string): Promise<any> {
-  // try {
-  //   return await this.jwtService.verifyAsync(token);
-  // } catch {
-  //   throw new UnauthorizedException();
-  // }
-// }
 
 }

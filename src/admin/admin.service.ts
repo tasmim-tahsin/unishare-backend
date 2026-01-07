@@ -167,14 +167,14 @@ private jwtService: JwtService, private readonly mailerService: MailerService ) 
     await this.mailerService.sendMail({
       to, // receiver email
       subject: 'Welcome to Our App!',
-      text: `Hello, welcome to our app.`,
+      text: `Hello ${username}, welcome to our app.`,
       html: `<body style="font-family: Arial, sans-serif; background: #f6f7fb; padding: 30px;">
     <div style="max-width: 550px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
 
       <h2 style="text-align: center; color: #4c6ef5; margin-bottom: 10px;">🎉 Welcome to UniShare!</h2>
 
       <p style="font-size: 16px; color: #333;">
-        Hi {{username}},
+        Hi ${username},
       </p>
 
       <p style="font-size: 15px; color: #444;">
@@ -192,7 +192,7 @@ private jwtService: JwtService, private readonly mailerService: MailerService ) 
       </ul>
 
       <div style="text-align: center; margin-top: 30px;">
-        <a href="{{loginLink}}" 
+        <a href="" 
            style="background: #4c6ef5; padding: 12px 25px; color: white; text-decoration: none; border-radius: 8px; font-size: 16px;">
           Login to Your Account
         </a>

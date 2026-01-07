@@ -19,12 +19,14 @@ import type { Response } from 'express';
 import { AuthGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
+import { AdminService } from './../admin/admin.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private authService: AuthService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    private adminService: AdminService
 
   ) {}
 
@@ -33,6 +35,7 @@ export class AuthController {
   async addUser(@Body() myobj: CreateUserDto): Promise<User> {
     const salt = await bcrypt.genSalt();
     myobj.password = await bcrypt.hash(myobj.password, salt);
+    await this.adminService.sendWelcomeEmail(myobj.email, myobj.fullName ?? 'User');
     return this.authService.signUp(myobj);
   }
 
