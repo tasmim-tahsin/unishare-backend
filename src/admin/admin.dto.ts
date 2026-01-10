@@ -15,22 +15,17 @@ import { IsString, IsEmail, IsAlpha, Matches, IsNotEmpty, IsNumberString, IsBool
 // }
 
 export class CreateAdminDTO{
-    @IsOptional()
-    @IsString()
-    fullName:string;
+    @IsNotEmpty({ message: 'Full name is required' })
+    fullName: string;
 
-    @IsEmail()
-    email:string;
+    @IsEmail({}, { message: 'Please provide a valid email address' })
+    email: string;
 
-    @IsString()
-    password:string;
+    @IsNotEmpty({ message: 'User type is required' })
+    userType: 'student' | 'contributor' | 'admin' | 'moderator';
 
-    @IsNumber()
-    phone:number;
-
-    @IsOptional()
-    @IsBoolean()
-    isActive:boolean;
+    @IsNotEmpty({ message: 'Password is required' })
+    password: string;
 }
 
 export class UpdatePhoneDTO{

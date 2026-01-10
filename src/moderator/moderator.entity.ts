@@ -1,5 +1,6 @@
 import { AdminEntity } from "src/admin/admin.entity";
-import { Column, Entity, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, ManyToOne, OneToOne, PrimaryGeneratedColumn, OneToMany } from "typeorm";
+import { Resource } from "src/resource/resource.entity";
 
 @Entity()
 export class ModeratorEntity {
@@ -19,9 +20,14 @@ export class ModeratorEntity {
     phone: string;
 
 
-    @ManyToOne(() => AdminEntity, admin => admin.moderators)
-    admin: AdminEntity;
+    // @ManyToOne(() => AdminEntity, admin => admin.moderators)
+    // admin: AdminEntity;
 
-    @OneToOne(() => AdminEntity, admin => admin.moderator)
-    adminModerator: AdminEntity;
+    // @OneToOne(() => AdminEntity, admin => admin.moderator)
+    // adminModerator: AdminEntity;
+
+    // @OneToMany(() => Resource, (resource) => resource.moderator, {
+    //     cascade: true,
+    // })
+    // resources: Resource[];
 }

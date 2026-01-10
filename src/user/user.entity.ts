@@ -1,6 +1,7 @@
 import { IsEmail, IsNotEmpty, MinLength } from "class-validator";
 import { AdminEntity } from "src/admin/admin.entity";
-import { Admin, Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Admin, Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany } from "typeorm";
+import { Resource } from "src/resource/resource.entity";
 
 @Entity('users')
 export class User {
@@ -34,8 +35,23 @@ export class User {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
-  // @OneToOne(() => User, user => user.user)
-  // user: User;
-  @OneToOne(() => AdminEntity, admin => admin.user)
-  admin: AdminEntity;
+  // // @OneToOne(() => User, user => user.user)
+  // // user: User;
+  // @OneToOne(() => AdminEntity, admin => admin.user)
+  // admin: AdminEntity;
+
+  @OneToOne(
+    ()=>AdminEntity,
+    (admin)=>admin.user,
+    {
+      nullable:true
+    }
+  )
+  admin:AdminEntity;
+
+  @OneToMany(() => Resource, (resource) => resource.uploader, {
+    cascade: true,
+  })
+  resources: Resource[];
+
 }

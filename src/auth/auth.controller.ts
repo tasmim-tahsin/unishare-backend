@@ -67,8 +67,8 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
-  @Get('me')
   @UseGuards(AuthGuard)
+  @Get('me')
     me(@Req() req: any) {
       // user was injected by AuthGuard
     return req.user;
