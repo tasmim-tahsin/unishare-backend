@@ -10,7 +10,8 @@ import { ResourceModule } from './resource/resource.module';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true }),
     AuthModule, TypeOrmModule.forRoot(
-   { type: 'postgres',
+   {
+    type: 'postgres',
     host: 'localhost',
     port: 5432,
     username: 'postgres',

@@ -7,6 +7,8 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { User } from 'src/user/user.entity';
 import { ModeratorEntity } from 'src/moderator/moderator.entity';
@@ -81,6 +83,16 @@ export class Resource {
   })
   @JoinColumn({ name: 'user_id' })
   uploader: User;
+
+  @ManyToMany(() => User, (user) => user.savedResources, {
+    onDelete: 'CASCADE',
+  })
+  @JoinTable({
+    name: 'user_saved_resources',
+    joinColumn: { name: 'resource_id' },
+    inverseJoinColumn: { name: 'user_id' },
+  })
+  savedByUsers: User[];
 
 //   @ManyToOne(() => ModeratorEntity, (moderator) => moderator.resources, {
 //     nullable: true,

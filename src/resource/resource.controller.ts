@@ -123,4 +123,31 @@ export class ResourceController {
   ) {
     return this.resourceService.featureResource(id, body.isFeatured);
   }
+
+  @Post(':id/save')
+  async saveResource(
+    @Param('id') id: string,
+    @Query('userId') userId: string,
+  ) {
+    if (!userId) {
+      throw new BadRequestException('userId query parameter is required');
+    }
+    return this.resourceService.saveResource(id, userId);
+  }
+
+  @Delete(':id/save')
+  async unsaveResource(
+    @Param('id') id: string,
+    @Query('userId') userId: string,
+  ) {
+    if (!userId) {
+      throw new BadRequestException('userId query parameter is required');
+    }
+    return this.resourceService.unsaveResource(id, userId);
+  }
+
+  @Get('saved/:userId')
+  async getUserSavedResources(@Param('userId') userId: string) {
+    return this.resourceService.getUserSavedResources(userId);
+  }
 }

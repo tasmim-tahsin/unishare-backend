@@ -242,4 +242,79 @@ export class ResourceService {
       .orderBy('resource.downloadCount', 'DESC')
       .getMany();
   }
+
+  async saveResource(resourceId: string, userId: string): Promise<{ message: string }> {
+    try {
+      const resource = await this.resourceRepository.findOne({
+        where: { id: resourceId },
+        relations: ['savedByUsers'],
+      });
+
+      if (!resource) {
+        throw new NotFoundException(`Resource with ID: ${resourceId} not found`);
+      }
+
+      const user = await this.userRepository.findOneBy({ id: userId });
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Check if already saved
+      const alreadySaved = resource.savedByUsers.some(u => u.id === userId);
+      if (alreadySaved) {
+        return { message: 'Resource already saved' };
+      }
+
+      resource.savedByUsers.push(user);
+      await this.resourceRepository.save(resource);
+
+      return { message: 'Resource saved successfully' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Error saving resource: ' + error.message);
+    }
+  }
+
+  async unsaveResource(resourceId: string, userId: string): Promise<{ message: string }> {
+    try {
+      const resource = await this.resourceRepository.findOne({
+        where: { id: resourceId },
+        relations: ['savedByUsers'],
+      });
+
+      if (!resource) {
+        throw new NotFoundException(`Resource with ID: ${resourceId} not found`);
+      }
+
+      const userIndex = resource.savedByUsers.findIndex(u => u.id === userId);
+      if (userIndex === -1) {
+        return { message: 'Resource was not saved' };
+      }
+
+      resource.savedByUsers.splice(userIndex, 1);
+      await this.resourceRepository.save(resource);
+
+      return { message: 'Resource unsaved successfully' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Error unsaving resource: ' + error.message);
+    }
+  }
+
+  async getUserSavedResources(userId: string): Promise<Resource[]> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['savedResources'],
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user.savedResources || [];
+  }
 }

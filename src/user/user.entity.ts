@@ -1,6 +1,6 @@
 import { IsEmail, IsNotEmpty, MinLength } from "class-validator";
 import { AdminEntity } from "src/admin/admin.entity";
-import { Admin, Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany } from "typeorm";
+import { Admin, Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany, ManyToMany } from "typeorm";
 import { Resource } from "src/resource/resource.entity";
 
 @Entity('users')
@@ -53,5 +53,10 @@ export class User {
     cascade: true,
   })
   resources: Resource[];
+
+  @ManyToMany(() => Resource, (resource) => resource.savedByUsers, {
+    cascade: true,
+  })
+  savedResources: Resource[];
 
 }
