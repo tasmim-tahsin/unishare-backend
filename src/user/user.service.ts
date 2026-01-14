@@ -1,7 +1,7 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "./user.entity";
-import { CreateUserDto } from "./user.dto";
+import { CreateUserDto, UpdateUserDto } from "./user.dto";
 import { Repository } from "typeorm";
 import { loginDTO } from "src/admin/admin.dto";
 import * as bcrypt from 'bcrypt';
@@ -63,5 +63,52 @@ export class UserService {
     // Remove password before returning
     const { password, ...safeUser } = user;
     return safeUser as User;
+  }
+
+  async updateUserByEmail(email:string, userInfo:UpdateUserDto):Promise<User>{
+    const user = await this.userRepository.findOneBy({ email });
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    
+    try {
+      user.fullName =userInfo.fullName;
+      user.email= userInfo.email;
+      
+      // Save the updated user
+      await this.userRepository.save(user);
+      
+      // Remove password before returning
+      const { password, ...safeUser } = user;
+      return safeUser as User;
+    } catch (error) {
+      throw new HttpException('Error updating user', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+  async deleteUserByEmail(email:string): Promise<{ message: string }> {
+    const user = await this.userRepository.findOneBy({ email });
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    
+    try {
+      await this.userRepository.delete({ email });
+      return { message: `User with email ${email} has been deleted successfully` };
+    } catch (error) {
+      throw new HttpException('Error deleting user', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  async deleteUserById(id:string): Promise<{ message: string }> {
+    try {
+      const result = await this.userRepository.delete(id);
+    if (result.affected === 0) {
+     throw new NotFoundException(`User with ID: ${id} not found.`);
+    }
+    return { message: `User with email ${id} has been deleted successfully` };
+
+    } catch (error) {
+      throw new HttpException('Error deleting user', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
   }
 }

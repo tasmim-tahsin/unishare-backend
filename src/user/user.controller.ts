@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { UserService } from "./user.service";
 import { User } from "./user.entity";
-import { CreateUserDto, LoginDto } from "./user.dto";
+import { CreateUserDto, LoginDto, UpdateUserDto } from "./user.dto";
 import * as bcrypt from 'bcrypt';
+import { PrimaryGeneratedColumn } from 'typeorm';
 
 @Controller("user")
 export class UserController {
@@ -28,5 +29,18 @@ export class UserController {
     @Get('getuser/:email')
     async getUserByEmail(@Param('email') email: string): Promise<User> {
         return this.userService.getUserByEmail(email);
+    }
+
+    @Patch('update/:email')
+    async updateUserByEmail(@Param('email') email: string, @Body() updatedInfo:UpdateUserDto):Promise<UpdateUserDto>{
+      return this.userService.updateUserByEmail(email,updatedInfo);
+    }
+    @Delete('delete/:email')
+    async deleteUserByEmail(@Param('email') email: string){
+      return this.userService.deleteUserByEmail(email);
+    }
+    @Delete('delete/:id')
+    async deleteUserById(@Param('email') id: string){
+      return this.userService.deleteUserById(id);
     }
 }

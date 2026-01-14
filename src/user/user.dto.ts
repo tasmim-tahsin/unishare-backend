@@ -20,3 +20,15 @@ export class LoginDto {
     @IsNotEmpty({ message: 'Password is required' })
     password: string;
 }
+
+export class UpdateUserDto {
+    
+    @IsNotEmpty({ message: 'Full name is required' })
+    fullName: string;
+
+    @IsEmail({}, { message: 'Please provide a valid email address' })
+    email: string;
+
+    @IsNotEmpty({ message: 'Password is required' })
+    password: string;
+}
