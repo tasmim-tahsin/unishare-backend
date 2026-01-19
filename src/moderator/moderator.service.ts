@@ -243,7 +243,14 @@ async createCommonUser(
 
 
 
-    getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
+
+  
+    
+  
+
+
+
+    async getAllStudentWithModerator(): Promise<ModeratorEntity[]>{
       return this.moderatorRepo.find({relations: ['student']});
   
      }

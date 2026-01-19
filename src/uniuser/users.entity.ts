@@ -13,10 +13,10 @@ export class User {
     @Column()
     fullName: string;
 
-    @Column({ unique: true })
+    @Column()
     email: string;
 
-    @Column({ unique: true })
+    @Column()
     studentId: string;
 
     @Column()

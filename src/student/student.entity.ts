@@ -11,6 +11,8 @@ export class StudentEntity{
     @Column()
     uname: string;
 
+    
+
     @ManyToOne(() => ModeratorEntity, moderator =>moderator.student)
     moderator:ModeratorEntity;
 }
