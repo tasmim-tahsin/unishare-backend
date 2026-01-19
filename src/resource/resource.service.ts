@@ -43,4 +43,13 @@ export class ResourceService {
 
         return { message: 'Resource deleted successfully' };
     }
+
+
+    // GET pending resource
+    async getPendingResources(): Promise<Resource[]> {
+        return this.resourceRepository.find({
+            where: { moderationStatus: 'pending' },
+            order: { createdAt: 'DESC' },
+        });
+    }
 }

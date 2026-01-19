@@ -6,9 +6,9 @@ import {
     Delete,
     Body,
 } from '@nestjs/common';
-import { ResourceService } from './resource.service';
 import { CreateResourceDto } from './create-resource.dto';
 import { Resource } from './resource.entity';
+import { ResourceService } from './resource.service';
 
 @Controller('resources')
 export class ResourceController {
@@ -35,4 +35,10 @@ export class ResourceController {
     async remove(@Param('id') id: string) {
         return this.resourceService.remove(id);
     }
+    //view pending resource
+    @Get('pending')
+    async getPendingResources(): Promise<Resource[]> {
+        return this.resourceService.getPendingResources();
+    }
+
 }
