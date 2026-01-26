@@ -68,12 +68,15 @@ export class UserService {
   async updateUserByEmail(email:string, userInfo:UpdateUserDto):Promise<User>{
     const user = await this.userRepository.findOneBy({ email });
     if (!user) {
+      console.log(user)
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+      
     }
     
     try {
-      user.fullName =userInfo.fullName;
-      user.email= userInfo.email;
+      user.fullName = userInfo.fullName;
+      user.email = userInfo.email;
+      user.userType = userInfo.userType;
       
       // Save the updated user
       await this.userRepository.save(user);
@@ -100,13 +103,14 @@ export class UserService {
   }
 
   async deleteUserById(id:string): Promise<{ message: string }> {
-    try {
-      const result = await this.userRepository.delete(id);
-    if (result.affected === 0) {
-     throw new NotFoundException(`User with ID: ${id} not found.`);
+     const user = await this.userRepository.findOneBy({ id });
+    if (!user) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
     }
-    return { message: `User with email ${id} has been deleted successfully` };
-
+    
+    try {
+      await this.userRepository.delete({ id });
+      return { message: `User with id ${id} has been deleted successfully` };
     } catch (error) {
       throw new HttpException('Error deleting user', HttpStatus.INTERNAL_SERVER_ERROR);
     }

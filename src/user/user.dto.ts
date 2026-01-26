@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateUserDto {
     
@@ -23,12 +23,13 @@ export class LoginDto {
 
 export class UpdateUserDto {
     
-    @IsNotEmpty({ message: 'Full name is required' })
+    @IsOptional()
     fullName: string;
 
+    @IsOptional()
     @IsEmail({}, { message: 'Please provide a valid email address' })
     email: string;
 
-    @IsNotEmpty({ message: 'Password is required' })
-    password: string;
+    @IsOptional()
+    userType:'student' | 'contributor' | 'admin' | 'moderator';
 }

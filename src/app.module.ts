@@ -12,13 +12,22 @@ import { ResourceModule } from './resource/resource.module';
     AuthModule, TypeOrmModule.forRoot(
    {
     type: 'postgres',
-    host: 'localhost',
+    host: 'dpg-d5rpgger433s738qegeg-a',
     port: 5432,
-    username: 'postgres',
-    password: 'tahsin1122',
-    database: 'unishare',
+    username: 'unishare_postgresql_user',
+    password: 'xnGFAlaccfExTO3VdXAZXo3bxzQF3g7o',
+    database: 'unishare_postgresql',
     autoLoadEntities: true,
     synchronize: true,
+
+    // type: 'postgres',
+    // host: 'localhost',
+    // port: 5432,
+    // username: 'postgres',
+    // password: 'tahsin1122',
+    // database: 'unishare',
+    // autoLoadEntities: true,
+    // synchronize: true,
   }),
   UserModule,
   ResourceModule

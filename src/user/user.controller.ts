@@ -39,8 +39,8 @@ export class UserController {
     async deleteUserByEmail(@Param('email') email: string){
       return this.userService.deleteUserByEmail(email);
     }
-    @Delete('delete/:id')
-    async deleteUserById(@Param('email') id: string){
+    @Delete('deletebyid/:id')
+    async deleteUserById(@Param('id') id: string){
       return this.userService.deleteUserById(id);
     }
 }
